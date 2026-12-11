@@ -6,6 +6,22 @@ All notable changes to GinHub are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Update Claude Code, Codex and OpenCode from the *Tools* page with their official update command (`claude update`,
+  `codex update`, `opencode upgrade`), after confirmation. The command output and the version read afterwards are kept
+  in the history.
+- Update Claude Code marketplace plugins with `claude plugin update`, including the approval of a command declared by
+  the marketplace (`--accept-command`).
+- Host agent (`ginhub host-agent`, `scripts/install-host-agent.sh`): lets GinHub in Docker run those commands on your
+  computer and keeps tool versions current. *Settings → Official commands* shows its state.
+- `GINHUB_HOST_COMMANDS` to turn command execution off.
+
+### Fixed
+
+- The *Tools* page no longer stays blank before the first inventory scan.
+- Links to sections of the *Settings* page (`/settings#…`) scroll to the section.
+
 ## [0.1.0] - 2026-12-10
 
 First public version.

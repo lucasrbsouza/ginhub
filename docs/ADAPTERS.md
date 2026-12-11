@@ -14,7 +14,7 @@ Legend for the "mechanism" columns:
 | Mechanism | Meaning |
 |---|---|
 | **Hub** | GinHub performs the operation itself with controlled file operations (backup, atomic writes, verification). |
-| **Command** | The operation belongs to the tool's own CLI or UI. GinHub shows the exact official command and why; it never runs it (the container has no access to host binaries). After you run it, a rescan picks up the change. |
+| **Command** | The operation belongs to the tool's own CLI or UI. GinHub shows the exact official command and why. For the few commands listed under [Official commands GinHub runs](#official-commands-ginhub-runs), it can also run the command itself after you confirm (directly on the host, or through the host agent when it runs in Docker). After a command runs, a rescan picks up the change. |
 | **Unsupported** | No documented mechanism exists. GinHub says so instead of improvising. |
 
 ---
@@ -75,10 +75,12 @@ plugin skills. GinHub writes `"off"` (disable) or removes the key (enable) in
 |---|---|
 | Discover | Hub (reads the registry files above, read-only) |
 | Enable / disable marketplace plugin | **Hub** — edits `enabledPlugins` in the settings file of the install's scope |
-| Install / update / uninstall marketplace plugin | **Command** — `claude plugin install|update|uninstall <plugin>@<marketplace> --scope <user|project|local>` (the registry and cache are owned by Claude Code) |
+| Install / uninstall marketplace plugin | **Command** — `claude plugin install|uninstall <plugin>@<marketplace> --scope <user|project|local>` (the registry and cache are owned by Claude Code) |
+| Update marketplace plugin | **Command, run by GinHub after confirmation** — `claude plugin update <plugin>@<marketplace> --scope <scope> --json` (from the project folder for `project`/`local` scope) |
 | Install a plugin from a Git URL | **Hub** — copies it as a skills-directory plugin (`~/.claude/skills/<name>/` or `<project>/.claude/skills/<name>/`) |
 | Install / update / remove skills | **Hub** |
-| Tool update check | npm registry, package `@anthropic-ai/claude-code`; official update command `claude update` |
+| Tool update check | npm registry, package `@anthropic-ai/claude-code` |
+| Tool update | **Command, run by GinHub after confirmation** — `claude update` |
 
 ---
 
@@ -131,7 +133,8 @@ the file with a format-preserving TOML editor.
 | Enable / disable plugin | **Hub** — edits `[plugins."id"].enabled` |
 | Install / remove plugin | **Command** — `codex plugin add …` / `codex plugin remove …`, marketplaces via `codex plugin marketplace add|upgrade|remove` |
 | Install / update / remove skills | **Hub** |
-| Tool update check | npm registry, package `@openai/codex`; official update command `codex update` |
+| Tool update check | npm registry, package `@openai/codex` |
+| Tool update | **Command, run by GinHub after confirmation** — `codex update` |
 
 ---
 
@@ -173,7 +176,8 @@ a silent no-op.
 | Install / update / remove local plugin files | **Hub** |
 | npm plugins | **Command** — `opencode plugin <module>` |
 | Enable / disable | **Unsupported** (no documented per-plugin switch for local files in the installed release line) |
-| Tool update check | npm registry, package `opencode-ai`; official update command `opencode upgrade` |
+| Tool update check | npm registry, package `opencode-ai` |
+| Tool update | **Command, run by GinHub after confirmation** — `opencode upgrade` |
 
 ---
 
@@ -209,6 +213,7 @@ documentation says not to hand-edit it. GinHub reads it, and toggling is a
 | Enable / disable plugin | **Command** (`agy plugin enable|disable <dir>`) |
 | Enable / disable skill | **Unsupported** |
 | Tool update check | Linux RPM repository metadata configured by the official installer (`antigravity` package); `agy update` for the CLI |
+| Tool update | **Command** (shown only) — the IDE is a system package (or a macOS app) updated by the package manager or its own updater with administrator rights; `agy update` updates only the `agy` CLI, not the IDE |
 
 ---
 
@@ -223,3 +228,19 @@ The container cannot execute host binaries. GinHub detects versions with:
    `data/host-probe.json`. Nothing else is collected.
 
 When neither source is available the version is shown as *unknown*.
+
+---
+
+## Official commands GinHub runs
+
+Checked against each CLI's `--help` on Claude Code 2.1.345, Codex CLI 0.163 and OpenCode 1.19 (2026-12).
+
+| Command | What it does (per its help) | Notes |
+|---|---|---|
+| `claude update` | Checks for updates and installs one if available (`claude upgrade` is an alias) | |
+| `claude plugin update <plugin> --scope <user\|project\|local> --json` | Updates a plugin to the latest version; JSON output reports `outcome` (`updated` or `failed`) | When the marketplace declares a command, Claude Code refuses until that exact command is approved: the JSON carries `shownCommand.sha256`, and the update is repeated with `--accept-command <sha256>`. GinHub never passes `-y/--yes`. |
+| `codex update` | Updates Codex to the latest version | |
+| `opencode upgrade` | Upgrades opencode to the latest or a specific version | GinHub passes no target, so the latest version is installed with the detected method |
+
+Not run by GinHub: Codex marketplace plugin updates (no documented update command; the remove + add sequence is shown
+instead), Antigravity IDE updates (system package), and every install or uninstall command.

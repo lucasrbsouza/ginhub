@@ -23,7 +23,8 @@ backend/            Rust server (Axum, Tokio, sqlx)
     projects/       authorized projects
     filesystem/     safe paths, atomic writes, format-preserving config editors
     sources/        hardened git client, npm/RPM/GitHub registries, HTTP cache
-    tool_updates/   new versions of the AI tools themselves
+    tool_updates/   new versions of the AI tools themselves; tool update plans
+    host_commands/  the official tool commands GinHub may run, direct runner, host agent
     notifications/  creation, preferences, deduplication, messages (pt-BR/en-US)
     notification_delivery/  push queue and Web Push (RFC 8291 encryption, RFC 8292 VAPID)
     scheduler/      job table, leases, retries
@@ -36,7 +37,7 @@ frontend/           Svelte 5 + TypeScript
   src/lib/i18n/     dictionaries and formatting
   public/sw.js      service worker (push and notification clicks)
   tests/, e2e/      vitest and Playwright suites
-scripts/            setup.sh (Docker mounts), host-probe.sh/.ps1
+scripts/            setup.sh (Docker mounts), install-host-agent.sh, host-probe.sh/.ps1
 docs/               this folder
 ```
 
@@ -83,6 +84,27 @@ Every change follows the same path: **plan** (pure, stored in memory for 30 minu
 
 Rollback is recorded as an operation too: it swaps the backup back in (each backup can be restored once) and
 restores GinHub's ownership record of the package. It affects only the installation of the original operation.
+
+### Official tool commands
+
+Some changes belong to a tool's own CLI: Claude Code marketplace plugin updates and the tools' self-updates.
+`host_commands::HostCommand` is the closed list of what GinHub may run (`claude plugin update`, `claude update`,
+`codex update`, `opencode upgrade`); it validates the arguments and builds `argv` without a shell. `host_commands::run`
+picks the runner from `host_commands::status`:
+
+- **direct**: GinHub runs on the host (no `GINHUB_IN_CONTAINER`, `/.dockerenv` or `/run/.containerenv`) and starts the
+  program itself, with `PATH` limited to the user's `PATH` plus the usual install folders (or `GINHUB_HOST_PATH`).
+- **host_agent**: GinHub runs in a container. It writes the request to `data/host-agent/requests/<id>.json` and waits
+  for `responses/<id>.json`. The agent (`ginhub host-agent`, a user service on the host) claims a request by renaming
+  it into `active/`, validates it again, runs it and writes the response. It rewrites `agent.json` every 5 seconds;
+  a heartbeat older than 30 seconds, or marked `stopped`, means the agent is not running.
+- **none**: commands are only shown (`GINHUB_HOST_COMMANDS=false`, or no agent).
+
+Update plans mark such units `runnable`. Executing them stores the command, exit code and output in the operation
+details. For Claude Code, the JSON result of `claude plugin update --json` decides success; a marketplace command that
+needs approval is returned in `details.approval` and approved by planning again with `accept_commands`. Tool updates
+read the installed version again afterwards (the agent refreshes `host-probe.json`). These operations have no backup:
+the tool's CLI owns the change.
 
 ## Update detection
 
@@ -136,4 +158,5 @@ aware, optional token).
 The image contains the server binary, the built frontend, `git`, CA certificates and `tini`. It runs as the host
 user's UID/GID with a read-only root filesystem. Host folders are bind-mounted **at their host path**, so a path
 recorded by a tool (for example `installPath` in Claude Code's registry) is valid inside the container as is. The
-container cannot run host programs; tool versions come from files or from the optional host probe.
+container cannot run host programs; tool versions come from files, from the optional host agent or from the host
+probe, and tool commands run through the host agent (see *Official tool commands*).

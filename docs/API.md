@@ -64,6 +64,9 @@ official command and `reason` explains why) or `unsupported`. Only `hub` units a
 | GET | `/dashboard` | Data for the dashboard: counts, attention items, tools, jobs |
 | GET | `/tools` | Detected tools: version and its source, latest version, update instructions, capabilities, paths |
 | POST | `/tools/check` | Runs the AI tool update check now |
+| POST | `/tools/{id}/update/plan` | Preview of a tool update: installed and latest version, the exact `command`, `runnable`, `run_via` (`direct` or `host_agent`), `runner_reason` when it cannot run, `reason` when GinHub does not update this tool (Antigravity), `manual_command`, links |
+| POST | `/tools/update/execute` | `{ "plan_id", "confirm": true }` → `{ "batch_id" }`; one `tool_update` operation whose details hold the command, exit code, output and the version read afterwards |
+| GET | `/host-commands` | Whether GinHub can run official commands: `mode` (`direct`, `host_agent`, `none`), `available`, `reason` (`disabled`, `agent_not_installed`, `agent_not_running`), `in_container`, the agent's last heartbeat |
 | GET, PUT | `/settings` | Hub settings: `check_on_open`, `check_on_open_min_minutes`, `backup_retention_days`, `missing_retention_days` |
 | GET | `/jobs` | Background jobs: interval, enabled, last and next run, last result |
 | PATCH | `/jobs/{id}` | `{ "interval_secs"?, "enabled"? }` (minimum intervals apply) |
@@ -116,18 +119,23 @@ Filters for `/integrations`, `/installations`, `/compatibility` and `/updates`: 
 
 | Method | Path | Description |
 |---|---|---|
-| POST | `/updates/plan` | `{ "installation_ids", "policy": "overwrite" \| "keep_local", "include_pinned"? }` → per unit: versions, commits, file changes upstream and local, conflicts, preserved files, other tools that load the same folder, blocked reason |
+| POST | `/updates/plan` | `{ "installation_ids", "policy": "overwrite" \| "keep_local", "include_pinned"?, "accept_commands"? }` → per unit: versions, commits, file changes upstream and local, conflicts, preserved files, other tools that load the same folder, blocked reason. Units updated by a tool's CLI have `mechanism: "command"`, the `commands`, and `runnable`, `run_via`, `runner_reason` |
 | POST | `/updates/execute` | `{ "plan_id", "confirm": true }` |
 | POST | `/remove/plan` | `{ "installation_ids" }` → files and configuration keys that will change |
 | POST | `/remove/execute` | `{ "plan_id", "confirm": true }` |
 | POST | `/toggle/plan` | `{ "installation_ids", "enable": true \| false }` |
 | POST | `/toggle/execute` | `{ "plan_id", "confirm": true }` |
 
+Claude Code marketplace plugins are updated with `claude plugin update … --json` when `runnable` is true. If the
+marketplace declares a command that needs approval, the operation fails with `details.approval = { command, sha256 }`.
+To go on, the user reviews that command and the client plans again with
+`"accept_commands": { "<installation id>": "<sha256>" }`; the command then carries `--accept-command <sha256>`.
+
 ### History and rollback
 
 | Method | Path | Description |
 |---|---|---|
-| GET | `/operations` | Operation history; filters `kind` (`install`, `update`, `remove`, `enable`, `disable`, `rollback`), `status`, `tool`, `batch_id`, `installation_id`, `q` |
+| GET | `/operations` | Operation history; filters `kind` (`install`, `update`, `remove`, `enable`, `disable`, `rollback`, `tool_update`), `status`, `tool`, `batch_id`, `installation_id`, `q` |
 | GET | `/operations/{id}` | One operation with files changed, errors and backup |
 | GET | `/operations/{id}/rollback` | What a rollback would restore |
 | POST | `/operations/{id}/rollback` | `{ "confirm": true }` → `202 { "operation_id" }` |
