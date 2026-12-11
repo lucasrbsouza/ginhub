@@ -321,7 +321,8 @@ pub async fn plan_update(state: &AppState, tool: ToolId) -> AppResult<ToolUpdate
             .fetch_optional(&state.db)
             .await?;
     let get = |c: &str| row.as_ref().and_then(|r| r.try_get::<Option<String>, _>(c).ok().flatten());
-    let run = HostCommand::tool_update(tool);
+    let latest_version = get("latest_version");
+    let run = HostCommand::tool_update(tool, latest_version.as_deref());
     let runner = host_commands::status(&state.config);
     let reason = match tool {
         ToolId::Antigravity => Some(
@@ -336,7 +337,7 @@ pub async fn plan_update(state: &AppState, tool: ToolId) -> AppResult<ToolUpdate
         name: tool.display_name(),
         detected: row.as_ref().is_some_and(|r| r.get::<i64, _>("detected") == 1),
         installed_version: get("installed_version"),
-        latest_version: get("latest_version"),
+        latest_version,
         update_available: row.as_ref().and_then(|r| r.try_get::<Option<i64>, _>("update_available").ok().flatten()).map(|v| v == 1),
         command: run.as_ref().map(HostCommand::display),
         manual_command: src.update_command,
@@ -405,12 +406,27 @@ pub async fn execute_update(state: &AppState, plan_id: &str) -> AppResult<String
                         }
                     };
                     operations::merge_details(&st, &op, json!({ "installed_after": now })).await;
-                    let message = match (&now, &plan.installed_version) {
-                        (Some(n), Some(before)) if n != before => format!("Updated to {n}."),
-                        (Some(n), _) => format!("The command finished; the installed version is {n}."),
-                        (None, _) => "The command finished; the installed version could not be read.".to_string(),
-                    };
-                    operations::finish(&st, &op, OperationStatus::Succeeded, Some(&message), None).await;
+                    // Some CLIs exit with 0 when the update fails (`opencode
+                    // upgrade` does): the installed version is what counts.
+                    match (&now, &plan.installed_version) {
+                        (Some(n), Some(before)) if n != before => {
+                            operations::finish(&st, &op, OperationStatus::Succeeded, Some(&format!("Updated to {n}.")), None).await
+                        }
+                        (Some(n), Some(_)) if plan.update_available == Some(true) => {
+                            let msg = format!(
+                                "The command reported no error, but the installed version is still {n}. Its output says what happened."
+                            );
+                            operations::fail(&st, &op, &msg, None).await
+                        }
+                        (Some(n), _) => {
+                            let msg = format!("The command finished; the installed version is {n}.");
+                            operations::finish(&st, &op, OperationStatus::Succeeded, Some(&msg), None).await
+                        }
+                        (None, _) => {
+                            let msg = "The command finished; the installed version could not be read.";
+                            operations::finish(&st, &op, OperationStatus::Succeeded, Some(msg), None).await
+                        }
+                    }
                 }
             }
         }

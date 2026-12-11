@@ -88,8 +88,9 @@ Git repositories, and to hand notifications to your browser's push service.
   upstream and locally. You choose whether upstream wins (your edits stay in the backup) or local edits are kept.
   Files you added yourself are always preserved.
 - Detects new versions of the AI tools themselves (npm registry, Antigravity's RPM repository) and updates Claude Code,
-  Codex and OpenCode with their official update command (`claude update`, `codex update`, `opencode upgrade`) after you
-  confirm. The command, its output and the version read afterwards are recorded in the history. Antigravity is
+  Codex and OpenCode with their official update command (`claude update`, `codex update`, `opencode upgrade <version>`)
+  after you confirm. The command, its output and the version read afterwards are recorded in the history; an update
+  that leaves the version unchanged is reported as failed. Antigravity is
   installed as a system package that needs administrator rights, so GinHub only links to its instructions. Nothing is
   ever updated automatically.
 
@@ -208,7 +209,7 @@ as root.
 What the agent does, and nothing else:
 
 - Runs, as your user, only these commands, with validated arguments and without a shell: `claude update`,
-  `codex update`, `opencode upgrade` and `claude plugin update <plugin@marketplace> --scope <scope> --json`. Each run
+  `codex update`, `opencode upgrade <version>` and `claude plugin update <plugin@marketplace> --scope <scope> --json`. Each run
   is something you confirmed in GinHub; the output is stored in the history.
 - Records the `--version` of each CLI into `data/host-probe.json` at start, every 5 minutes and after an update, so the
   versions GinHub shows stay current.

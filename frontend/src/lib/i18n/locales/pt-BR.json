@@ -810,7 +810,8 @@
     "branch": "Branch",
     "tag": "Tag",
     "commit": "Commit",
-    "default": "Branch padrão"
+    "default": "Branch padrão",
+    "marketplace": "Fixado pelo marketplace"
   },
   "operations": {
     "kinds": {
@@ -1539,7 +1540,8 @@
     "reason": {
       "disabled": "A execução de comandos oficiais está desligada nesta instalação (GINHUB_HOST_COMMANDS=off).",
       "agent_not_installed": "O GinHub roda no Docker e não consegue executar programas do seu computador. Para ele executar comandos oficiais, instale o agente do host no seu computador:",
-      "agent_not_running": "O agente do host não está respondendo. Inicie-o de novo:"
+      "agent_not_running": "O agente do host não está respondendo. Inicie-o de novo:",
+      "agent_outdated": "O agente do host instalado é de uma versão anterior do GinHub e não entende os comandos desta versão. Depois de atualizar o container (docker compose up -d --build), instale o agente de novo:"
     },
     "restart_macos": "No macOS: launchctl kickstart -k gui/$(id -u)/ginhub.host-agent",
     "see_settings": "Ver em Configurações → Comandos oficiais",

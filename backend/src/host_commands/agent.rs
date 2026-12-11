@@ -32,6 +32,11 @@ const HEARTBEAT_EVERY: Duration = Duration::from_secs(5);
 const PROBE_EVERY: Duration = Duration::from_secs(300);
 const POLL: Duration = Duration::from_millis(400);
 
+/// Version of the request format. GinHub refuses to use an agent with an
+/// older one: it would ignore fields it does not know, such as the target
+/// version of `opencode upgrade`.
+pub const PROTOCOL: u32 = 2;
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Heartbeat {
     pub version: String,
@@ -43,6 +48,13 @@ pub struct Heartbeat {
     /// "not installed") without waiting for the heartbeat to age.
     #[serde(default)]
     pub stopped: bool,
+    /// [`PROTOCOL`] of the agent; 1 for agents that did not write it.
+    #[serde(default = "first_protocol")]
+    pub protocol: u32,
+}
+
+fn first_protocol() -> u32 {
+    1
 }
 
 impl Heartbeat {
@@ -221,6 +233,7 @@ pub async fn serve(opts: AgentOptions, shutdown: impl std::future::Future<Output
         started_at,
         heartbeat_at: at,
         stopped: false,
+        protocol: PROTOCOL,
     };
     write_atomic(&heartbeat_path(&dir), &serde_json::to_vec(&beat(Utc::now()))?)?;
     tracing::info!(data_dir = %opts.data_dir.display(), "host agent started");
@@ -295,7 +308,7 @@ mod tests {
             }
             tokio::time::sleep(Duration::from_millis(100)).await;
         }
-        let out = submit(&dir, &HostCommand::tool_update(ToolId::Codex).unwrap()).await.unwrap();
+        let out = submit(&dir, &HostCommand::tool_update(ToolId::Codex, None).unwrap()).await.unwrap();
         assert!(out.success(), "{out:?}");
         assert_eq!(out.stdout.trim(), "ran:update");
         assert_eq!(out.via, "host_agent");
@@ -320,7 +333,7 @@ mod tests {
         agent.await.unwrap().unwrap();
         let last = read_heartbeat(&dir).unwrap();
         assert!(last.stopped && !last.is_fresh(), "a stopped agent is reported as not running");
-        let err = submit(&dir, &HostCommand::tool_update(ToolId::Codex).unwrap()).await.unwrap_err();
+        let err = submit(&dir, &HostCommand::tool_update(ToolId::Codex, None).unwrap()).await.unwrap_err();
         assert!(err.to_string().contains("not running"));
     }
 }

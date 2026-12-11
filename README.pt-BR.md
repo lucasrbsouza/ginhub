@@ -92,7 +92,8 @@ repositórios Git, e para entregar notificações ao serviço de push do seu nav
   se as edições locais são mantidas. Arquivos que você criou são sempre preservados.
 - Detecta novas versões das próprias ferramentas de IA (registro npm, repositório RPM do Antigravity) e atualiza o
   Claude Code, o Codex e o OpenCode com o comando oficial de cada um (`claude update`, `codex update`,
-  `opencode upgrade`) depois da sua confirmação. O comando, a saída e a versão lida em seguida ficam no histórico. O
+  `opencode upgrade <versão>`) depois da sua confirmação. O comando, a saída e a versão lida em seguida ficam no
+  histórico; uma atualização que deixa a versão igual aparece como falha. O
   Antigravity é instalado como pacote do sistema, que exige permissão de administrador, então o GinHub só mostra as
   instruções. Nada é atualizado automaticamente.
 
@@ -210,7 +211,7 @@ rodar como root.
 O que o agente faz, e nada além disso:
 
 - Executa, com o seu usuário, só estes comandos, com argumentos validados e sem shell: `claude update`,
-  `codex update`, `opencode upgrade` e `claude plugin update <plugin@marketplace> --scope <escopo> --json`. Cada
+  `codex update`, `opencode upgrade <versão>` e `claude plugin update <plugin@marketplace> --scope <escopo> --json`. Cada
   execução é algo que você confirmou no GinHub; a saída fica no histórico.
 - Grava o `--version` de cada CLI em `data/host-probe.json` ao iniciar, a cada 5 minutos e depois de uma atualização,
   para manter atualizadas as versões que o GinHub mostra.

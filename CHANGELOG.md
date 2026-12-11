@@ -19,6 +19,14 @@ All notable changes to GinHub are documented here. The format follows
 
 ### Fixed
 
+- OpenCode updates run `opencode upgrade <version>` with the version GinHub shows. Without it, OpenCode 1 tried to move
+  to OpenCode 2, which its installer refuses.
+- A tool update that exits with code 0 but leaves the installed version unchanged is reported as failed.
+- Command output is stored without terminal escape codes.
+- Claude Code marketplace plugins pinned to a commit by their marketplace are no longer reported as outdated when the
+  plugin repository has newer commits, and a `claude plugin update` that changes nothing is recorded as such.
+- GinHub does not use a host agent installed from an earlier version; *Settings → Official commands* asks to install
+  it again.
 - The *Tools* page no longer stays blank before the first inventory scan.
 - Links to sections of the *Settings* page (`/settings#…`) scroll to the section.
 

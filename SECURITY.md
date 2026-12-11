@@ -68,9 +68,10 @@ GinHub you exposed on purpose.
 **Official tool commands**
 
 - GinHub can run exactly four commands, built from a fixed list and never from text: `claude update`, `codex update`,
-  `opencode upgrade` and `claude plugin update <name@marketplace> --scope user|project|local --json`, optionally with
-  `--accept-command <sha256>`. Plugin and marketplace names must match `[A-Za-z0-9._-]`, project folders must be
-  absolute without `..`, and the hash must be 64 hexadecimal characters.
+  `opencode upgrade [<version>]` and `claude plugin update <name@marketplace> --scope user|project|local --json`,
+  optionally with `--accept-command <sha256>`. Plugin and marketplace names must match `[A-Za-z0-9._-]`, project
+  folders must be absolute without `..`, the version must be a release number (`1.19.6`, `2.0.0-beta.1`) and the hash
+  must be 64 hexadecimal characters.
 - Each run follows a plan you confirmed (the exact command is shown first). Programs are started directly, without a
   shell, with stdin closed, a timeout, and without GinHub's own environment variables (so the access token and the
   GitHub token are not passed on). The output is stored in the operation history.

@@ -77,6 +77,7 @@ plugin skills. GinHub writes `"off"` (disable) or removes the key (enable) in
 | Enable / disable marketplace plugin | **Hub** — edits `enabledPlugins` in the settings file of the install's scope |
 | Install / uninstall marketplace plugin | **Command** — `claude plugin install|uninstall <plugin>@<marketplace> --scope <user|project|local>` (the registry and cache are owned by Claude Code) |
 | Update marketplace plugin | **Command, run by GinHub after confirmation** — `claude plugin update <plugin>@<marketplace> --scope <scope> --json` (from the project folder for `project`/`local` scope) |
+| Update check of marketplace plugins | When the marketplace entry pins a commit (`source.sha`), Claude Code installs that commit, not the repository's newest one. GinHub records the pin (ref kind `marketplace`) and reports an update only when the marketplace offers a commit other than the installed `gitCommitSha`. |
 | Install a plugin from a Git URL | **Hub** — copies it as a skills-directory plugin (`~/.claude/skills/<name>/` or `<project>/.claude/skills/<name>/`) |
 | Install / update / remove skills | **Hub** |
 | Tool update check | npm registry, package `@anthropic-ai/claude-code` |
@@ -238,9 +239,13 @@ Checked against each CLI's `--help` on Claude Code 2.1.345, Codex CLI 0.163 and 
 | Command | What it does (per its help) | Notes |
 |---|---|---|
 | `claude update` | Checks for updates and installs one if available (`claude upgrade` is an alias) | |
-| `claude plugin update <plugin> --scope <user\|project\|local> --json` | Updates a plugin to the latest version; JSON output reports `outcome` (`updated` or `failed`) | When the marketplace declares a command, Claude Code refuses until that exact command is approved: the JSON carries `shownCommand.sha256`, and the update is repeated with `--accept-command <sha256>`. GinHub never passes `-y/--yes`. |
+| `claude plugin update <plugin> --scope <user\|project\|local> --json` | Updates a plugin to the latest version; JSON output reports `outcome` (`ok`, `updated` or `failed`) and, on Claude Code 2.1, `updateOutcome` (`up_to_date` when nothing changed) | When the marketplace declares a command, Claude Code refuses until that exact command is approved: the JSON carries `shownCommand.sha256`, and the update is repeated with `--accept-command <sha256>`. GinHub never passes `-y/--yes`. `up_to_date` is recorded as "nothing changed", not as an update. |
 | `codex update` | Updates Codex to the latest version | |
-| `opencode upgrade` | Upgrades opencode to the latest or a specific version | GinHub passes no target, so the latest version is installed with the detected method |
+| `opencode upgrade <version>` | Upgrades opencode to the latest or a specific version | GinHub passes the version it showed (the npm `opencode-ai` latest, OpenCode 1). Without a target, OpenCode 1.19 tries the newest release, OpenCode 2, which the OpenCode 1 installer refuses: it prints "Upgrade failed" and still exits with 0. Moving to OpenCode 2 is `opencode upgrade --major`, which removes OpenCode 1; GinHub does not run it. |
+
+Exit code 0 is not taken as success on its own: after a tool update GinHub reads the installed version again, and the
+operation fails if an update was available and the version did not change. Output is stored as a terminal would show
+it (escape sequences applied, so a spinner leaves only its last line).
 
 Not run by GinHub: Codex marketplace plugin updates (no documented update command; the remove + add sequence is shown
 instead), Antigravity IDE updates (system package), and every install or uninstall command.

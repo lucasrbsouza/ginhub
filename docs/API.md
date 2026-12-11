@@ -66,7 +66,7 @@ official command and `reason` explains why) or `unsupported`. Only `hub` units a
 | POST | `/tools/check` | Runs the AI tool update check now |
 | POST | `/tools/{id}/update/plan` | Preview of a tool update: installed and latest version, the exact `command`, `runnable`, `run_via` (`direct` or `host_agent`), `runner_reason` when it cannot run, `reason` when GinHub does not update this tool (Antigravity), `manual_command`, links |
 | POST | `/tools/update/execute` | `{ "plan_id", "confirm": true }` → `{ "batch_id" }`; one `tool_update` operation whose details hold the command, exit code, output and the version read afterwards |
-| GET | `/host-commands` | Whether GinHub can run official commands: `mode` (`direct`, `host_agent`, `none`), `available`, `reason` (`disabled`, `agent_not_installed`, `agent_not_running`), `in_container`, the agent's last heartbeat |
+| GET | `/host-commands` | Whether GinHub can run official commands: `mode` (`direct`, `host_agent`, `none`), `available`, `reason` (`disabled`, `agent_not_installed`, `agent_not_running`, `agent_outdated`), `in_container`, the agent's last heartbeat |
 | GET, PUT | `/settings` | Hub settings: `check_on_open`, `check_on_open_min_minutes`, `backup_retention_days`, `missing_retention_days` |
 | GET | `/jobs` | Background jobs: interval, enabled, last and next run, last result |
 | PATCH | `/jobs/{id}` | `{ "interval_secs"?, "enabled"? }` (minimum intervals apply) |

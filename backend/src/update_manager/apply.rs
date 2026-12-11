@@ -450,7 +450,8 @@ pub async fn execute(state: &AppState, plan_id: &str) -> AppResult<String> {
     Ok(batch_id)
 }
 
-/// Runs the tool's own update command for one unit. Returns true on success.
+/// Runs the tool's own update command for one unit. Returns true when the
+/// installation should be checked for updates again.
 async fn run_command_unit(state: &AppState, op: &str, unit: &UpdateUnit) -> bool {
     let Some(cmd) = &unit.run_command else { return false };
     operations::progress(state, op, 20, "Running the tool's update command").await;
@@ -478,6 +479,16 @@ async fn run_command_unit(state: &AppState, op: &str, unit: &UpdateUnit) -> bool
                 None,
             )
             .await;
+            true
+        }
+        ClaudePluginResult::UpToDate { version, .. } => {
+            let message = match version {
+                Some(v) => format!(
+                    "Nothing changed: Claude Code says {v} is the newest version its marketplace offers. The marketplace decides which version Claude Code installs."
+                ),
+                None => "Nothing changed: Claude Code says this is the newest version its marketplace offers. The marketplace decides which version Claude Code installs.".to_string(),
+            };
+            operations::finish(state, op, OperationStatus::Skipped, Some(&message), None).await;
             true
         }
         ClaudePluginResult::NeedsApproval { command, sha256, .. } => {

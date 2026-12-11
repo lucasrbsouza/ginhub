@@ -89,7 +89,7 @@ restores GinHub's ownership record of the package. It affects only the installat
 
 Some changes belong to a tool's own CLI: Claude Code marketplace plugin updates and the tools' self-updates.
 `host_commands::HostCommand` is the closed list of what GinHub may run (`claude plugin update`, `claude update`,
-`codex update`, `opencode upgrade`); it validates the arguments and builds `argv` without a shell. `host_commands::run`
+`codex update`, `opencode upgrade <version>`); it validates the arguments and builds `argv` without a shell. `host_commands::run`
 picks the runner from `host_commands::status`:
 
 - **direct**: GinHub runs on the host (no `GINHUB_IN_CONTAINER`, `/.dockerenv` or `/run/.containerenv`) and starts the
@@ -97,13 +97,17 @@ picks the runner from `host_commands::status`:
 - **host_agent**: GinHub runs in a container. It writes the request to `data/host-agent/requests/<id>.json` and waits
   for `responses/<id>.json`. The agent (`ginhub host-agent`, a user service on the host) claims a request by renaming
   it into `active/`, validates it again, runs it and writes the response. It rewrites `agent.json` every 5 seconds;
-  a heartbeat older than 30 seconds, or marked `stopped`, means the agent is not running.
+  a heartbeat older than 30 seconds, or marked `stopped`, means the agent is not running. The heartbeat also carries
+  the agent's request format (`protocol`); an agent older than `agent::PROTOCOL` is reported as `agent_outdated` and
+  not used, because it would ignore fields it does not know.
 - **none**: commands are only shown (`GINHUB_HOST_COMMANDS=false`, or no agent).
 
 Update plans mark such units `runnable`. Executing them stores the command, exit code and output in the operation
 details. For Claude Code, the JSON result of `claude plugin update --json` decides success; a marketplace command that
-needs approval is returned in `details.approval` and approved by planning again with `accept_commands`. Tool updates
-read the installed version again afterwards (the agent refreshes `host-probe.json`). These operations have no backup:
+needs approval is returned in `details.approval` and approved by planning again with `accept_commands`; an
+`up_to_date` result is recorded as skipped ("nothing changed"). Tool updates read the installed version again
+afterwards (the agent refreshes `host-probe.json`): exit code 0 with an unchanged version, when an update was
+available, is a failure. These operations have no backup:
 the tool's CLI owns the change.
 
 ## Update detection

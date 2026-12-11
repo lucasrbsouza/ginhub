@@ -161,12 +161,15 @@ impl Format {
     }
 }
 
+// `Marketplace`: pinned to one commit by the marketplace it was installed
+// from; `source_ref` holds the commit the marketplace currently offers.
 string_enum!(
     RefKind {
         Branch => "branch",
         Tag => "tag",
         Commit => "commit",
         Default => "default",
+        Marketplace => "marketplace",
     }
 );
 

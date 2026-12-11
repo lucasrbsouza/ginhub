@@ -48,8 +48,13 @@ pub enum HostCommand {
         accept_command: Option<String>,
     },
     /// The tool's own update command (`claude update`, `codex update`,
-    /// `opencode upgrade`).
-    ToolUpdate { tool: ToolId },
+    /// `opencode upgrade <version>`).
+    ToolUpdate {
+        tool: ToolId,
+        /// Target version, for the CLIs that take one (OpenCode).
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        version: Option<String>,
+    },
 }
 
 fn valid_name(s: &str) -> bool {
@@ -59,11 +64,30 @@ fn valid_name(s: &str) -> bool {
         && s.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-'))
 }
 
+/// A release number such as `1.19.6` or `2.0.0-beta.1`.
+fn valid_version(s: &str) -> bool {
+    let core = s.split(['-', '+']).next().unwrap_or("");
+    s.len() <= 64
+        && core.split('.').count() == 3
+        && core.split('.').all(|p| !p.is_empty() && p.chars().all(|c| c.is_ascii_digit()))
+        && s.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '+'))
+}
+
 impl HostCommand {
     /// The update command of `tool`, when it has one GinHub can run.
-    pub fn tool_update(tool: ToolId) -> Option<HostCommand> {
+    ///
+    /// `version` is the release GinHub showed the user. OpenCode receives it:
+    /// `opencode upgrade` alone moves to the newest release, which can be a
+    /// new major version that its installer refuses (OpenCode 1 to 2 needs
+    /// `opencode upgrade --major`, which removes OpenCode 1). The other CLIs
+    /// take no target and always install their newest release.
+    pub fn tool_update(tool: ToolId, version: Option<&str>) -> Option<HostCommand> {
         match tool {
-            ToolId::ClaudeCode | ToolId::Codex | ToolId::OpenCode => Some(HostCommand::ToolUpdate { tool }),
+            ToolId::ClaudeCode | ToolId::Codex => Some(HostCommand::ToolUpdate { tool, version: None }),
+            ToolId::OpenCode => Some(HostCommand::ToolUpdate {
+                tool,
+                version: version.map(|v| v.trim_start_matches('v').to_string()).filter(|v| valid_version(v)),
+            }),
             // The Antigravity IDE is a system package (RPM/DEB/app bundle):
             // updating it needs administrator rights.
             ToolId::Antigravity => None,
@@ -96,19 +120,26 @@ impl HostCommand {
                 }
                 Ok(())
             }
-            HostCommand::ToolUpdate { tool } => match HostCommand::tool_update(*tool) {
-                Some(_) => Ok(()),
-                None => Err(format!("{} cannot be updated by GinHub", tool.display_name())),
-            },
+            HostCommand::ToolUpdate { tool, version } => {
+                if HostCommand::tool_update(*tool, None).is_none() {
+                    return Err(format!("{} cannot be updated by GinHub", tool.display_name()));
+                }
+                match version {
+                    None => Ok(()),
+                    Some(_) if *tool != ToolId::OpenCode => Err(format!("{} takes no target version", tool.display_name())),
+                    Some(v) if valid_version(v) => Ok(()),
+                    Some(v) => Err(format!("invalid version {v:?}")),
+                }
+            }
         }
     }
 
     pub fn program(&self) -> &'static str {
         match self {
-            HostCommand::ClaudePluginUpdate { .. } | HostCommand::ToolUpdate { tool: ToolId::ClaudeCode } => "claude",
-            HostCommand::ToolUpdate { tool: ToolId::Codex } => "codex",
-            HostCommand::ToolUpdate { tool: ToolId::OpenCode } => "opencode",
-            HostCommand::ToolUpdate { tool: ToolId::Antigravity } => "agy",
+            HostCommand::ClaudePluginUpdate { .. } | HostCommand::ToolUpdate { tool: ToolId::ClaudeCode, .. } => "claude",
+            HostCommand::ToolUpdate { tool: ToolId::Codex, .. } => "codex",
+            HostCommand::ToolUpdate { tool: ToolId::OpenCode, .. } => "opencode",
+            HostCommand::ToolUpdate { tool: ToolId::Antigravity, .. } => "agy",
         }
     }
 
@@ -122,7 +153,11 @@ impl HostCommand {
                 }
                 a
             }
-            HostCommand::ToolUpdate { tool: ToolId::OpenCode } => vec!["upgrade".into()],
+            HostCommand::ToolUpdate { tool: ToolId::OpenCode, version } => {
+                let mut a = vec!["upgrade".to_string()];
+                a.extend(version.clone());
+                a
+            }
             HostCommand::ToolUpdate { .. } => vec!["update".into()],
         }
     }
@@ -178,23 +213,92 @@ impl CommandOutput {
         !self.timed_out && self.exit_code == Some(0)
     }
 
-    /// stdout and stderr together, for the operation record.
+    /// stdout and stderr together, as a terminal would have shown them,
+    /// for the operation record.
     pub fn combined(&self) -> String {
-        let mut s = self.stdout.trim_end().to_string();
-        if !self.stderr.trim().is_empty() {
+        let (stdout, stderr) = (terminal_text(&self.stdout), terminal_text(&self.stderr));
+        let mut s = stdout.trim_end().to_string();
+        if !stderr.trim().is_empty() {
             if !s.is_empty() {
                 s.push('\n');
             }
-            s.push_str(self.stderr.trim_end());
+            s.push_str(stderr.trim_end());
         }
         s
     }
 
     /// Last non-empty line of stderr (or stdout), for short error messages.
     pub fn last_line(&self) -> Option<String> {
-        let last = |text: &str| text.lines().rev().map(str::trim).find(|l| !l.is_empty()).map(String::from);
+        let last = |text: &str| terminal_text(text).lines().rev().map(str::trim).find(|l| !l.is_empty()).map(String::from);
         last(&self.stderr).or_else(|| last(&self.stdout))
     }
+}
+
+/// The text a terminal would show for `raw`: escape sequences (colours,
+/// cursor moves, a hidden cursor) are applied or dropped, so a spinner that
+/// redraws its line leaves only its last state.
+pub fn terminal_text(raw: &str) -> String {
+    let mut out = String::with_capacity(raw.len());
+    let mut line: Vec<char> = Vec::new();
+    let mut cursor = 0usize;
+    let mut chars = raw.chars().peekable();
+    while let Some(c) = chars.next() {
+        match c {
+            '\n' => {
+                out.extend(line.drain(..));
+                out.push('\n');
+                cursor = 0;
+            }
+            '\r' => cursor = 0,
+            '\u{8}' => cursor = cursor.saturating_sub(1),
+            '\u{1b}' => match chars.next() {
+                // CSI: parameters, then one final byte.
+                Some('[') => {
+                    let mut params = String::new();
+                    let mut last = None;
+                    for p in chars.by_ref() {
+                        if ('@'..='~').contains(&p) {
+                            last = Some(p);
+                            break;
+                        }
+                        params.push(p);
+                    }
+                    let n = params.split(';').next().and_then(|v| v.parse::<usize>().ok());
+                    match last {
+                        Some('D') => cursor = cursor.saturating_sub(n.unwrap_or(1)),
+                        Some('C') => cursor = (cursor + n.unwrap_or(1)).min(line.len()),
+                        Some('G') => cursor = n.unwrap_or(1).saturating_sub(1).min(line.len()),
+                        Some('K') if params == "2" => {
+                            line.clear();
+                            cursor = 0;
+                        }
+                        Some('K' | 'J') if params.is_empty() || params == "0" => line.truncate(cursor),
+                        _ => {}
+                    }
+                }
+                // OSC (window title, links): up to BEL or ESC \.
+                Some(']') => {
+                    while let Some(p) = chars.next() {
+                        if p == '\u{7}' || (p == '\u{1b}' && chars.next_if_eq(&'\\').is_some()) {
+                            break;
+                        }
+                    }
+                }
+                _ => {}
+            },
+            c if c.is_control() && c != '\t' => {}
+            c => {
+                if cursor < line.len() {
+                    line[cursor] = c;
+                } else {
+                    line.push(c);
+                }
+                cursor += 1;
+            }
+        }
+    }
+    out.extend(line);
+    out
 }
 
 fn tail(bytes: &[u8]) -> String {
@@ -256,6 +360,8 @@ pub async fn run_local(cmd: &HostCommand, home: &Path, dirs: &[PathBuf], via: &s
         .args(cmd.args())
         .current_dir(cwd)
         .env("PATH", std::env::join_paths(dirs)?)
+        // No colours: the output is stored, not shown in a terminal.
+        .env("NO_COLOR", "1")
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -300,7 +406,7 @@ pub struct RunnerStatus {
     pub mode: &'static str,
     pub available: bool,
     /// Why commands cannot run: `disabled`, `agent_not_installed`,
-    /// `agent_not_running`.
+    /// `agent_not_running`, `agent_outdated`.
     pub reason: Option<&'static str>,
     pub in_container: bool,
     pub agent: Option<agent::Heartbeat>,
@@ -313,6 +419,9 @@ pub fn status(config: &Config) -> RunnerStatus {
         ("none", Some("disabled"))
     } else if !config.in_container {
         ("direct", None)
+    } else if fresh.is_some_and(|h| h.protocol < agent::PROTOCOL) {
+        // An agent from an older GinHub would ignore parts of new requests.
+        ("none", Some("agent_outdated"))
     } else if fresh.is_some() {
         ("host_agent", None)
     } else if heartbeat.is_some() {
@@ -341,6 +450,11 @@ pub async fn run(config: &Config, cmd: &HostCommand) -> anyhow::Result<CommandOu
 #[derive(Debug, Clone, PartialEq)]
 pub enum ClaudePluginResult {
     Updated(Value),
+    /// The marketplace offers nothing newer than the installed version.
+    UpToDate {
+        version: Option<String>,
+        raw: Value,
+    },
     /// The marketplace declares a command that a person must approve.
     NeedsApproval {
         command: String,
@@ -393,6 +507,10 @@ pub fn claude_plugin_result(out: &CommandOutput) -> ClaudePluginResult {
             .unwrap_or_else(|| "the update failed".into());
         return ClaudePluginResult::Failed { message, raw };
     }
+    if raw.get("updateOutcome").and_then(Value::as_str) == Some("up_to_date") {
+        let version = ["newVersion", "oldVersion"].iter().find_map(|k| raw.get(*k).and_then(Value::as_str)).map(String::from);
+        return ClaudePluginResult::UpToDate { version, raw };
+    }
     ClaudePluginResult::Updated(raw)
 }
 
@@ -428,15 +546,26 @@ mod tests {
         assert!(c.display().starts_with("cd '/home/u/my app' && claude plugin update a@b --scope project --json --accept-command"));
         assert!(!c.args().iter().any(|a| a == "-y" || a == "--yes"));
 
-        assert_eq!(HostCommand::tool_update(ToolId::ClaudeCode).unwrap().display(), "claude update");
-        assert_eq!(HostCommand::tool_update(ToolId::Codex).unwrap().display(), "codex update");
-        assert_eq!(HostCommand::tool_update(ToolId::OpenCode).unwrap().display(), "opencode upgrade");
-        assert!(HostCommand::tool_update(ToolId::Antigravity).is_none());
-        assert!(HostCommand::ToolUpdate { tool: ToolId::Antigravity }.validate().is_err());
+        assert_eq!(HostCommand::tool_update(ToolId::ClaudeCode, Some("9.9.9")).unwrap().display(), "claude update");
+        assert_eq!(HostCommand::tool_update(ToolId::Codex, None).unwrap().display(), "codex update");
+        // OpenCode gets the version GinHub showed, so it stays on its major version.
+        let opencode = HostCommand::tool_update(ToolId::OpenCode, Some("v1.19.6")).unwrap();
+        assert!(opencode.validate().is_ok());
+        assert_eq!(opencode.display(), "opencode upgrade 1.19.6");
+        assert_eq!(HostCommand::tool_update(ToolId::OpenCode, None).unwrap().display(), "opencode upgrade");
+        assert_eq!(HostCommand::tool_update(ToolId::OpenCode, Some("--major")).unwrap().display(), "opencode upgrade");
+        assert!(HostCommand::tool_update(ToolId::Antigravity, None).is_none());
+        assert!(HostCommand::ToolUpdate { tool: ToolId::Antigravity, version: None }.validate().is_err());
     }
 
     #[test]
     fn rejects_anything_else() {
+        for v in ["--major", "1.2", "1.2.3; id", "1.2.3 4", "01.2.3x", "", "1..3"] {
+            let cmd = HostCommand::ToolUpdate { tool: ToolId::OpenCode, version: Some(v.into()) };
+            assert!(cmd.validate().is_err(), "{v}");
+        }
+        assert!(HostCommand::ToolUpdate { tool: ToolId::OpenCode, version: Some("2.0.0-beta.1".into()) }.validate().is_ok());
+        assert!(HostCommand::ToolUpdate { tool: ToolId::Codex, version: Some("1.0.0".into()) }.validate().is_err());
         for id in ["caveman", "-y@x", "a b@c", "a@b;rm -rf ~", "a@$(id)", "@b", "a@", "a@b@c", "../x@y"] {
             assert!(plugin(id, "user", None).validate().is_err(), "{id}");
         }
@@ -481,6 +610,26 @@ mod tests {
         }
         let silent_failure = CommandOutput { exit_code: Some(2), stderr: "boom\n".into(), ..Default::default() };
         assert!(matches!(claude_plugin_result(&silent_failure), ClaudePluginResult::Failed { message, .. } if message == "boom"));
+        // Output of Claude Code 2.1 when the marketplace offers nothing newer.
+        let same = out(
+            0,
+            r#"{"command":"update","outcome":"ok","plugin":"coderabbit@claude-plugins-official","scope":"user","message":"coderabbit is already at the latest version (1.3.0).","updateOutcome":"up_to_date","oldVersion":"1.3.0","newVersion":"1.3.0"}"#,
+        );
+        assert!(matches!(claude_plugin_result(&same), ClaudePluginResult::UpToDate { version: Some(v), .. } if v == "1.3.0"));
+    }
+
+    #[test]
+    fn keeps_what_a_terminal_would_show() {
+        // `opencode upgrade` output: a spinner redrawn with cursor moves.
+        let raw = "\u{1b}[?25l│\n◒  Upgrading\u{1b}[999D\u{1b}[J◐  Upgrading\u{1b}[999D\u{1b}[J■  Upgrade failed\n\u{1b}[?25h│\n\u{1b}[0m";
+        assert_eq!(terminal_text(raw), "│\n■  Upgrade failed\n│\n");
+        assert_eq!(terminal_text("\u{1b}[1;32m 50%\u{1b}[0m\r100%\n"), "100%\n");
+        assert_eq!(terminal_text("ok 50%\r100%\n"), "100%0%\n");
+        assert_eq!(terminal_text("\u{1b}]0;title\u{7}a\tb\u{1b}]8;;https://x\u{1b}\\c"), "a\tbc");
+        assert_eq!(terminal_text("abc\u{8}\u{8}X\u{1b}[K"), "aX");
+        let out = CommandOutput { exit_code: Some(0), stdout: raw.into(), ..Default::default() };
+        assert_eq!(out.combined(), "│\n■  Upgrade failed\n│");
+        assert_eq!(out.last_line().as_deref(), Some("│"));
     }
 
     #[cfg(unix)]
@@ -495,14 +644,14 @@ mod tests {
         std::fs::set_permissions(&script, std::fs::Permissions::from_mode(0o755)).unwrap();
         // SAFETY: test-only environment change before the child is spawned.
         unsafe { std::env::set_var("GINHUB_ACCESS_TOKEN", "secret") };
-        let cmd = HostCommand::tool_update(ToolId::OpenCode).unwrap();
+        let cmd = HostCommand::tool_update(ToolId::OpenCode, Some("1.2.3")).unwrap();
         let out = run_local(&cmd, dir.path(), std::slice::from_ref(&bin), "direct").await.unwrap();
         unsafe { std::env::remove_var("GINHUB_ACCESS_TOKEN") };
         assert!(out.success());
-        assert!(out.stdout.contains("args:upgrade"));
+        assert!(out.stdout.contains("args:upgrade 1.2.3"));
         assert!(out.stdout.contains("token:none"));
         assert_eq!(out.stderr.trim(), "warn");
-        let missing = HostCommand::tool_update(ToolId::Codex).unwrap();
+        let missing = HostCommand::tool_update(ToolId::Codex, None).unwrap();
         assert!(run_local(&missing, dir.path(), &[bin], "direct").await.unwrap_err().to_string().contains("not found"));
     }
 }

@@ -142,7 +142,9 @@
     "the host agent is not running": "o agente do host não está em execução",
     "the host agent did not answer in time": "o agente do host não respondeu a tempo",
     "the host agent stopped while running this command": "o agente do host parou enquanto executava este comando",
-    "the request expired before the agent could run it": "o pedido expirou antes que o agente pudesse executá-lo"
+    "the request expired before the agent could run it": "o pedido expirou antes que o agente pudesse executá-lo",
+    "Nothing changed: Claude Code says this is the newest version its marketplace offers. The marketplace decides which version Claude Code installs.": "Nada mudou: o Claude Code diz que esta é a versão mais nova que o marketplace dele oferece. É o marketplace que decide qual versão o Claude Code instala.",
+    "The marketplace does not name the commit it offers.": "O marketplace não informa o commit que oferece."
   },
   "patterns": [
     [
@@ -226,6 +228,18 @@
     ["Updated to (.+?)\\.", "Atualizado para $1."],
     ["The command finished; the installed version is (.+?)\\.", "O comando terminou; a versão instalada é $1."],
     ["the command exited with code (.+)", "o comando terminou com o código $1"],
-    ["host agent: (.+)", "agente do host: $1"]
+    ["host agent: (.+)", "agente do host: $1"],
+    [
+      "The command reported no error, but the installed version is still (.+?)\\. Its output says what happened\\.",
+      "O comando não informou erro, mas a versão instalada continua $1. A saída do comando mostra o que aconteceu."
+    ],
+    [
+      "Nothing changed: Claude Code says (.+?) is the newest version its marketplace offers\\. The marketplace decides which version Claude Code installs\\.",
+      "Nada mudou: o Claude Code diz que $1 é a versão mais nova que o marketplace dele oferece. É o marketplace que decide qual versão o Claude Code instala."
+    ],
+    [
+      "The commit the marketplace offers \\((.+?)\\) is not in the repository\\.",
+      "O commit que o marketplace oferece ($1) não está no repositório."
+    ]
   ]
 }

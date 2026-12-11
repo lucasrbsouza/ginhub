@@ -278,7 +278,7 @@ export const OPERATION_KINDS: OperationKind[] = [
 
 /** How GinHub can run official tool commands (`GET /host-commands`). */
 export type RunnerMode = 'direct' | 'host_agent' | 'none';
-export type RunnerReason = 'disabled' | 'agent_not_installed' | 'agent_not_running';
+export type RunnerReason = 'disabled' | 'agent_not_installed' | 'agent_not_running' | 'agent_outdated';
 export interface RunnerStatus {
   mode: RunnerMode;
   available: boolean;

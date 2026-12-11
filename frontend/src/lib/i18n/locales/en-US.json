@@ -779,7 +779,8 @@
     "branch": "Branch",
     "tag": "Tag",
     "commit": "Commit",
-    "default": "Default branch"
+    "default": "Default branch",
+    "marketplace": "Pinned by the marketplace"
   },
   "operations": {
     "kinds": {
@@ -1479,7 +1480,8 @@
     "reason": {
       "disabled": "Running official commands is turned off in this installation (GINHUB_HOST_COMMANDS=off).",
       "agent_not_installed": "GinHub runs in Docker and cannot run programs on your computer. To let it run official commands, install the host agent on your computer:",
-      "agent_not_running": "The host agent is not answering. Start it again:"
+      "agent_not_running": "The host agent is not answering. Start it again:",
+      "agent_outdated": "The installed host agent comes from an earlier GinHub version and does not understand this version's commands. After updating the container (docker compose up -d --build), install the agent again:"
     },
     "restart_macos": "On macOS: launchctl kickstart -k gui/$(id -u)/ginhub.host-agent",
     "see_settings": "See Settings → Official commands",

@@ -8,7 +8,7 @@
 
 <div class="hint">
   <p>{t(`runner.reason.${reason}`)}</p>
-  {#if reason === 'agent_not_installed'}
+  {#if reason === 'agent_not_installed' || reason === 'agent_outdated'}
     <CodeBlock code="./scripts/install-host-agent.sh" />
   {:else if reason === 'agent_not_running'}
     <CodeBlock code="systemctl --user restart ginhub-host-agent" />
