@@ -108,6 +108,7 @@ const server = spawn(bin, [], {
     GINHUB_DATA_DIR: path.join(root, 'data'),
     GINHUB_STATIC_DIR: path.resolve(here, '../dist'),
     GINHUB_HOST_HOME: home,
+    GINHUB_HOST_COMMANDS: 'off',
     GINHUB_PROJECT_ROOTS: projects,
     GINHUB_ALLOW_LOCAL_SOURCES: '1',
     GINHUB_WATCH: '0',

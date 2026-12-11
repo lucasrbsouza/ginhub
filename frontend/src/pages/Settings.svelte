@@ -10,6 +10,7 @@
     NotificationPrefs,
     Paged,
     Priority,
+    RunnerStatus,
     ToolId,
     WorkerStatus,
   } from '../lib/api/types';
@@ -31,6 +32,7 @@
   import DateValue from '../lib/components/DateValue.svelte';
   import PathText from '../lib/components/PathText.svelte';
   import PushDevices from '../lib/components/PushDevices.svelte';
+  import RunnerHint from '../lib/components/RunnerHint.svelte';
   import { Resource } from '../lib/utils/resource.svelte';
   import { theme, type ThemePref } from '../lib/state/theme.svelte';
   import { app } from '../lib/state/app.svelte';
@@ -40,7 +42,20 @@
   import { errorMessage } from '../lib/utils/errors';
   import { debounce } from '../lib/utils/format';
 
-  const sections = ['appearance', 'notifications', 'push', 'monitoring', 'maintenance', 'about'] as const;
+  const sections = ['appearance', 'notifications', 'push', 'monitoring', 'commands', 'maintenance', 'about'] as const;
+
+  // ---------- Official tool commands ----------
+  const runner = new Resource((s) => api.get<RunnerStatus>('/host-commands', undefined, s));
+  $effect(() => {
+    void live.tools;
+    runner.reload();
+  });
+  const RUNNABLE = [
+    'claude plugin update <plugin@marketplace> --scope <user|project|local> --json',
+    'claude update',
+    'codex update',
+    'opencode upgrade',
+  ];
 
   // ---------- Notification preferences (auto-saved) ----------
   let prefs = $state<NotificationPrefs | null>(null);
@@ -600,6 +615,45 @@
       {/if}
     </Panel>
 
+    <Panel id="commands" title={t('settings.section.commands')} description={t('runner.settings_help')}>
+      {#if runner.error && !runner.data}
+        <ErrorState error={runner.error} onretry={() => runner.reload()} />
+      {:else if !runner.data}
+        <Skeleton lines={3} />
+      {:else}
+        {@const r = runner.data}
+        <div class="stack">
+          <div class="runner-state">
+            {#if r.available}<Badge tone="ok">{t(`runner.mode.${r.mode}`)}</Badge>{:else}<Badge tone="outline"
+                >{t('runner.mode.none')}</Badge
+              >{/if}
+            <Button size="sm" variant="ghost" onclick={() => runner.reload()}>{t('runner.refresh')}</Button>
+          </div>
+          {#if r.available && r.mode === 'direct'}
+            <p>{t('runner.direct_body')}</p>
+          {:else if r.available && r.agent}
+            <dl class="facts">
+              <dt>{t('runner.agent_version')}</dt>
+              <dd class="mono">{r.agent.version} ({r.agent.os})</dd>
+              <dt>{t('runner.agent_started')}</dt>
+              <dd><DateValue iso={r.agent.started_at} mode="absolute" /></dd>
+              <dt>{t('runner.agent_heartbeat')}</dt>
+              <dd><DateValue iso={r.agent.heartbeat_at} /></dd>
+            </dl>
+          {:else if r.reason}
+            <RunnerHint reason={r.reason} />
+          {/if}
+          <div>
+            <p class="lbl">{t('runner.allowed_title')}</p>
+            <ul class="allowed">
+              {#each RUNNABLE as c (c)}<li><code>{c}</code></li>{/each}
+            </ul>
+          </div>
+          <p class="note">{t('runner.safety_note')}</p>
+        </div>
+      {/if}
+    </Panel>
+
     <Panel id="maintenance" title={t('settings.section.maintenance')}>
       {#if !hub}
         <Skeleton lines={3} />
@@ -985,5 +1039,23 @@
     .facts dd {
       margin-bottom: var(--s-2);
     }
+  }
+  .runner-state {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+  }
+  .allowed {
+    margin: var(--s-2) 0 0;
+    padding-left: 1.2em;
+    font-size: var(--text-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .lbl {
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    color: var(--c-muted);
   }
 </style>

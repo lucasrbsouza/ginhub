@@ -1,7 +1,8 @@
 // Starts the GinHub backend for end-to-end tests with a throw-away fixture:
 // a fake home directory with skills for Claude Code and Codex, one authorized
 // project with a local skill, and an empty data directory. The background
-// worker is off so the tests never reach the network.
+// worker is off so the tests never reach the network, and the only program
+// GinHub can run is a fake Codex CLI.
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -30,6 +31,17 @@ const demo = path.join(projects, 'demo-app');
 fs.mkdirSync(path.join(demo, '.git'), { recursive: true });
 skill(path.join(demo, '.claude/skills/local-skill'), 'local-skill', 'Only for the demo project.');
 
+// A stand-in for the Codex CLI: GinHub may only run programs from this
+// folder (GINHUB_HOST_PATH), so the tests never touch real tools.
+const fakeBin = path.join(root, 'bin');
+fs.mkdirSync(fakeBin, { recursive: true });
+fs.writeFileSync(
+  path.join(fakeBin, 'codex'),
+  '#!/bin/sh\nif [ "$1" = --version ]; then echo "codex-cli 0.1.0"; exit 0; fi\n' +
+    'if [ "$1" = update ]; then echo "Codex updated (test double)"; exit 0; fi\necho "unexpected: $*" >&2; exit 2\n',
+  { mode: 0o755 },
+);
+
 const bin = process.env.GINHUB_BIN ?? path.resolve(here, '../../backend/target/debug/ginhub');
 const child = spawn(bin, [], {
   stdio: 'inherit',
@@ -42,6 +54,7 @@ const child = spawn(bin, [], {
     GINHUB_PROJECT_ROOTS: projects,
     GINHUB_WORKER: '0',
     GINHUB_WATCH: '0',
+    GINHUB_HOST_PATH: fakeBin,
     GINHUB_LOG: 'warn',
   },
 });

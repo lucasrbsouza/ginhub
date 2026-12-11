@@ -265,10 +265,61 @@ export interface NotificationCounts {
   by_category?: Partial<Record<Category, number>>;
 }
 
+export type OperationKind = 'install' | 'update' | 'remove' | 'enable' | 'disable' | 'rollback' | 'tool_update';
+export const OPERATION_KINDS: OperationKind[] = [
+  'install',
+  'update',
+  'remove',
+  'enable',
+  'disable',
+  'rollback',
+  'tool_update',
+];
+
+/** How GinHub can run official tool commands (`GET /host-commands`). */
+export type RunnerMode = 'direct' | 'host_agent' | 'none';
+export type RunnerReason = 'disabled' | 'agent_not_installed' | 'agent_not_running';
+export interface RunnerStatus {
+  mode: RunnerMode;
+  available: boolean;
+  reason: RunnerReason | null;
+  in_container: boolean;
+  agent: { version: string; pid: number; os: string; started_at: string; heartbeat_at: string } | null;
+}
+
+export interface ToolUpdatePlan {
+  plan_id: string;
+  tool: ToolId;
+  name: string;
+  detected: boolean;
+  installed_version: string | null;
+  latest_version: string | null;
+  update_available: boolean | null;
+  command: string | null;
+  manual_command: string | null;
+  runnable: boolean;
+  run_via: RunnerMode | null;
+  runner_reason: RunnerReason | null;
+  reason: string | null;
+  docs_url: string;
+  release_notes_url: string | null;
+  executable: number;
+}
+
+/** Output of an official command GinHub ran (operation details). */
+export interface CommandRunDetails {
+  command?: string;
+  exit_code?: number | null;
+  output?: string;
+  via?: RunnerMode;
+  timed_out?: boolean;
+  approval?: { command: string; sha256: string };
+}
+
 export interface Operation {
   id: string;
   batch_id: string | null;
-  kind: 'install' | 'update' | 'remove' | 'enable' | 'disable' | 'rollback';
+  kind: OperationKind;
   status: 'pending' | 'running' | 'succeeded' | 'failed' | 'skipped' | 'interrupted';
   tool: ToolId | null;
   scope: Scope | null;
@@ -705,6 +756,9 @@ export interface UpdateUnit {
   mechanism: Mechanism;
   commands: string[];
   reason: string | null;
+  runnable: boolean;
+  run_via: RunnerMode | null;
+  runner_reason: RunnerReason | null;
   blocked: string | null;
   changes: FileDiff;
   local_modifications: FileDiff | null;

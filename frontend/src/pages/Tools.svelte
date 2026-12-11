@@ -10,7 +10,7 @@
     ArrowUpCircle,
   } from '@lucide/svelte';
   import { api } from '../lib/api/client';
-  import type { Kind, ToolInfo } from '../lib/api/types';
+  import type { Kind, ToolId, ToolInfo } from '../lib/api/types';
   import PageHeader from '../layouts/PageHeader.svelte';
   import Tabs from '../lib/ds/Tabs.svelte';
   import Button from '../lib/ds/Button.svelte';
@@ -24,6 +24,7 @@
   import DateValue from '../lib/components/DateValue.svelte';
   import PathText from '../lib/components/PathText.svelte';
   import Markdown from '../lib/components/Markdown.svelte';
+  import ToolUpdateFlow from '../lib/components/ToolUpdateFlow.svelte';
   import { Resource } from '../lib/utils/resource.svelte';
   import { router } from '../lib/state/router.svelte';
   import { live } from '../lib/state/live.svelte';
@@ -55,6 +56,15 @@
     } finally {
       checking = false;
     }
+  }
+
+  // Antigravity's IDE is a system package: GinHub only shows instructions.
+  const selfUpdating = (x: ToolInfo) => x.detected && x.id !== 'antigravity';
+  let updating = $state<{ id: ToolId; name: string } | null>(null);
+  let updateOpen = $state(false);
+  function startUpdate(x: ToolInfo) {
+    updating = { id: x.id, name: x.name };
+    updateOpen = true;
   }
 
   const ops = ['install', 'update', 'toggle', 'remove'] as const;
@@ -114,7 +124,14 @@
                   >{:else}<span class="muted">—</span>{/if}
               </td>
               <td data-label={t('common.status')}>
-                {#if st === 'update'}<Badge tone="warn" icon={ArrowUpCircle}>{t('tools.state.update')}</Badge>
+                {#if st === 'update' && selfUpdating(x)}<Button
+                    size="sm"
+                    variant="secondary"
+                    icon={ArrowUpCircle}
+                    onclick={() => startUpdate(x)}
+                    aria-label={t('tools.update_tool', { tool: x.name })}>{t('tools.update')}</Button
+                  >
+                {:else if st === 'update'}<Badge tone="warn" icon={ArrowUpCircle}>{t('tools.state.update')}</Badge>
                 {:else if st === 'current'}<Badge tone="ok" icon={CheckCircle2}>{t('tools.state.current')}</Badge>
                 {:else if st === 'not_detected'}<Badge tone="neutral" icon={CircleSlash}
                     >{t('tools.state.not_detected')}</Badge
@@ -159,7 +176,7 @@
         {:else if !x.installed_version}
           <Callout tone="info" title={t('tools.version_unknown_title')}>
             <p>{t('tools.version_unknown_body')}</p>
-            <CodeBlock code={'./scripts/host-probe.sh'} />
+            <CodeBlock code={'./scripts/install-host-agent.sh'} />
             <p class="small">{t('tools.version_unknown_windows')}</p>
           </Callout>
         {/if}
@@ -187,10 +204,19 @@
               <dt>{t('tools.checked')}</dt>
               <dd><DateValue iso={x.latest_checked_at} mode="absolute" /></dd>
             </dl>
-            {#if x.update_command}
+            {#if selfUpdating(x)}
+              <div class="upd">
+                <Button
+                  variant={x.update_available ? 'primary' : 'secondary'}
+                  icon={ArrowUpCircle}
+                  onclick={() => startUpdate(x)}>{t('tools.update_tool', { tool: x.name })}</Button
+                >
+                <p class="small muted">{t('tools.update_note')}</p>
+              </div>
+            {:else if x.update_command}
               <p class="lbl">{t('tools.update_how')}</p>
               <CodeBlock code={x.update_command} />
-              <p class="small muted">{t('tools.update_note')}</p>
+              <p class="small muted">{t('tools.update_manual_note')}</p>
             {/if}
             <div class="links">
               {#if x.release_notes_url && safeHref(x.release_notes_url)}<a
@@ -333,6 +359,10 @@
   </div>
 {/if}
 
+{#if updating}
+  <ToolUpdateFlow bind:open={updateOpen} tool={updating.id} name={updating.name} ondone={() => res.reload()} />
+{/if}
+
 <style>
   .small {
     font-size: var(--text-xs);
@@ -408,6 +438,13 @@
     font-size: var(--text-sm);
     font-weight: var(--weight-semibold);
     margin-bottom: var(--s-2);
+  }
+  .upd {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--s-2);
+    margin-top: var(--s-4);
   }
   .links {
     display: flex;

@@ -61,6 +61,7 @@ const server = spawn(process.env.GINHUB_BIN ?? path.resolve(here, '../../backend
     GINHUB_DATA_DIR: path.join(root, 'data'),
     GINHUB_STATIC_DIR: path.resolve(here, '../dist'),
     GINHUB_HOST_HOME: home,
+    GINHUB_HOST_COMMANDS: 'off',
     GINHUB_PROJECT_ROOTS: path.dirname(project),
     GINHUB_ALLOW_LOCAL_SOURCES: '1',
     GINHUB_VAPID_SUBJECT: 'mailto:validation@example.invalid',
