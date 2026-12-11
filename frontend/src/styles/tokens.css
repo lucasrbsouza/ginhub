@@ -1,0 +1,166 @@
+/*
+ * GinHub design tokens.
+ *
+ * Identity: "juniper". Gin is distilled from botanicals; GinHub distills
+ * scattered skills and plugins into one clear inventory. A cool mist-green
+ * canvas, dusky juniper-blue for actions and focus, botanical green for
+ * healthy states, amber for pending updates and a restrained red for
+ * problems. Status is never carried by color alone (shape + text too).
+ */
+
+:root {
+  /* Type */
+  --font-sans: 'Atkinson Hyperlegible Next', 'Atkinson Hyperlegible', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+
+  --text-xs: 0.78rem; /* 12.5px: timestamps, secondary meta */
+  --text-sm: 0.875rem; /* 14px: table cells, controls */
+  --text-md: 0.9375rem; /* 15px: body */
+  --text-lg: 1.0625rem; /* 17px: lead */
+  --text-xl: 1.25rem; /* 20px: section titles */
+  --text-2xl: 1.5rem; /* 24px */
+  --text-3xl: 1.875rem; /* 30px: page titles */
+  --text-4xl: 2.5rem; /* 40px: dashboard statement */
+
+  --leading-tight: 1.2;
+  --leading-snug: 1.35;
+  --leading-body: 1.55;
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* Space (4px grid) */
+  --s-0: 2px;
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
+  --s-8: 32px;
+  --s-10: 40px;
+  --s-12: 48px;
+  --s-16: 64px;
+
+  /* Shape: small controls are tighter than containers. */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  /* Layout */
+  --sidebar-w: 248px;
+  --sidebar-w-collapsed: 68px;
+  --topbar-h: 60px;
+  --content-max: 1360px;
+  --control-h: 36px;
+  --control-h-sm: 30px;
+  --touch-min: 44px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-fast: 120ms;
+  --dur-med: 200ms;
+  --dur-slow: 320ms;
+
+  --z-sticky: 10;
+  --z-sidebar: 30;
+  --z-overlay: 40;
+  --z-modal: 50;
+  --z-toast: 60;
+  --z-tooltip: 70;
+}
+
+/* Light (default) */
+:root,
+:root[data-theme='light'] {
+  color-scheme: light;
+  --c-canvas: #f3f5f4;
+  --c-surface: #ffffff;
+  --c-raised: #f8faf9;
+  --c-sunken: #eaeeec;
+  --c-line: #dce2df;
+  --c-line-strong: #c3ccc8;
+  --c-ink: #18211d;
+  --c-ink-2: #3a4641;
+  --c-muted: #5b6862;
+  --c-faint: #616d67;
+
+  --c-accent: #3f55a0;
+  --c-accent-hover: #34478a;
+  --c-accent-ink: #ffffff;
+  --c-accent-soft: #e8ecf7;
+  --c-accent-soft-ink: #2e3f7a;
+
+  --c-ok: #28704e;
+  --c-ok-soft: #e3f1e9;
+  --c-warn: #9a5b08;
+  --c-warn-soft: #fbf0dc;
+  --c-danger: #b42339;
+  --c-danger-hover: #9a1d31;
+  --c-danger-soft: #fae6e9;
+  --c-info: #3f55a0;
+  --c-info-soft: #e8ecf7;
+
+  /* Tool identification hues (always paired with the tool's name). */
+  --c-tool-claude_code: #9c5a2e;
+  --c-tool-codex: #2f6f73;
+  --c-tool-opencode: #4d5560;
+  --c-tool-antigravity: #6a4f9c;
+
+  --focus-ring: 0 0 0 2px var(--c-surface), 0 0 0 4px var(--c-accent);
+  --shadow-pop: 0 12px 32px -12px rgb(24 33 29 / 0.28), 0 2px 6px rgb(24 33 29 / 0.08);
+  --shadow-raise: 0 1px 2px rgb(24 33 29 / 0.06);
+  --scrim: rgb(16 22 19 / 0.42);
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --c-canvas: #0f1412;
+  --c-surface: #151b19;
+  --c-raised: #1b2320;
+  --c-sunken: #0b0f0d;
+  --c-line: #29332f;
+  --c-line-strong: #3a4641;
+  --c-ink: #e3e9e6;
+  --c-ink-2: #c3ccc8;
+  --c-muted: #98a59f;
+  --c-faint: #87938e;
+
+  --c-accent: #9db0ee;
+  --c-accent-hover: #b6c5f4;
+  --c-accent-ink: #111a33;
+  --c-accent-soft: #222c47;
+  --c-accent-soft-ink: #c3cff6;
+
+  --c-ok: #6cc79a;
+  --c-ok-soft: #173326;
+  --c-warn: #e3a34b;
+  --c-warn-soft: #3a2a12;
+  --c-danger: #f08a97;
+  --c-danger-hover: #f6a8b2;
+  --c-danger-soft: #3d1c22;
+  --c-info: #9db0ee;
+  --c-info-soft: #222c47;
+
+  --c-tool-claude_code: #e0a07a;
+  --c-tool-codex: #7cc4c8;
+  --c-tool-opencode: #b4bcc6;
+  --c-tool-antigravity: #b8a1e6;
+
+  --focus-ring: 0 0 0 2px var(--c-canvas), 0 0 0 4px var(--c-accent);
+  --shadow-pop: 0 16px 40px -12px rgb(0 0 0 / 0.6), 0 2px 8px rgb(0 0 0 / 0.35);
+  --shadow-raise: 0 1px 2px rgb(0 0 0 / 0.3);
+  --scrim: rgb(0 0 0 / 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-med: 0ms;
+    --dur-slow: 0ms;
+  }
+}

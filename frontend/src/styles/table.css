@@ -1,0 +1,154 @@
+/* Data tables. On narrow screens tables marked .stack-mobile turn each row
+ * into a labelled block (cells carry data-label). */
+
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.dtable {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--text-sm);
+}
+.dtable th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 9px var(--s-3);
+  background: var(--c-raised);
+  border-bottom: 1px solid var(--c-line);
+  color: var(--c-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  text-align: left;
+  white-space: nowrap;
+}
+.dtable td {
+  padding: 10px var(--s-3);
+  border-bottom: 1px solid var(--c-line);
+  vertical-align: middle;
+}
+.dtable tbody tr:last-child td {
+  border-bottom: 0;
+}
+.dtable tbody tr {
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.dtable tbody tr:hover {
+  background: var(--c-raised);
+}
+.dtable tbody tr.selected {
+  background: var(--c-accent-soft);
+}
+.dtable th:first-child,
+.dtable td:first-child {
+  padding-left: var(--s-5);
+}
+.dtable th:last-child,
+.dtable td:last-child {
+  padding-right: var(--s-5);
+}
+.dtable .col-check {
+  width: 44px;
+  padding-right: 0;
+}
+.dtable .col-actions {
+  width: 1%;
+  white-space: nowrap;
+  text-align: right;
+}
+.dtable .num-cell {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.dtable .primary-link {
+  color: var(--c-ink);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+}
+.dtable .primary-link:hover {
+  color: var(--c-accent);
+  text-decoration: underline;
+}
+.dtable .sub {
+  display: block;
+  margin-top: 2px;
+  color: var(--c-muted);
+  font-size: var(--text-xs);
+  max-width: 64ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.th-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+.th-sort:hover {
+  color: var(--c-ink);
+}
+
+@media (max-width: 760px) {
+  .dtable.stack-mobile thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .dtable.stack-mobile,
+  .dtable.stack-mobile tbody,
+  .dtable.stack-mobile tr,
+  .dtable.stack-mobile td {
+    display: block;
+    width: 100%;
+  }
+  .dtable.stack-mobile tr {
+    position: relative;
+    padding: var(--s-3) var(--s-4);
+    border-bottom: 1px solid var(--c-line);
+  }
+  .dtable.stack-mobile tbody tr:last-child {
+    border-bottom: 0;
+  }
+  .dtable.stack-mobile td {
+    padding: 3px 0;
+    border: 0;
+    text-align: left;
+  }
+  .dtable.stack-mobile td:first-child,
+  .dtable.stack-mobile td:last-child {
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .dtable.stack-mobile td[data-label]:not([data-label=''])::before {
+    content: attr(data-label);
+    display: inline-block;
+    min-width: 7.5em;
+    margin-right: var(--s-2);
+    color: var(--c-muted);
+    font-size: var(--text-xs);
+  }
+  .dtable.stack-mobile .col-check {
+    position: absolute;
+    top: var(--s-3);
+    right: var(--s-4);
+    width: auto;
+  }
+  .dtable.stack-mobile .col-actions {
+    text-align: left;
+    padding-top: var(--s-2);
+  }
+  .dtable.stack-mobile .num-cell {
+    text-align: left;
+  }
+}

@@ -1,0 +1,1533 @@
+{
+  "common": {
+    "actions": "Ações",
+    "breadcrumb": "Trilha de navegação",
+    "cancel": "Cancelar",
+    "close": "Fechar",
+    "copied": "Copiado",
+    "copy": "Copiar",
+    "dismiss": "Dispensar",
+    "loading": "Carregando…",
+    "name": "Nome",
+    "no": "Não",
+    "notes": "Observações",
+    "open_link": "Abrir link",
+    "optional": "opcional",
+    "path": "Caminho",
+    "plugins": "Plugins",
+    "project": "Projeto",
+    "retry": "Tentar novamente",
+    "save": "Salvar",
+    "scope": "Escopo",
+    "skills": "Skills",
+    "status": "Status",
+    "tool": "Ferramenta",
+    "tools": "Ferramentas",
+    "unknown": "Desconhecido",
+    "unknown_version": "versão desconhecida",
+    "update": "Atualização",
+    "version": "Versão",
+    "yes": "Sim"
+  },
+  "nav": {
+    "label": "Navegação principal",
+    "skip": "Pular para o conteúdo",
+    "home": "GinHub — início",
+    "dashboard": "Painel",
+    "inventory": "Inventário",
+    "install": "Instalar",
+    "updates": "Atualizações",
+    "notifications": "Notificações",
+    "notifications_unread": {
+      "one": "Notificações ({count} não lida)",
+      "other": "Notificações ({count} não lidas)",
+      "zero": "Notificações ({count} não lidas)"
+    },
+    "tools": "Ferramentas",
+    "projects": "Projetos",
+    "history": "Histórico",
+    "settings": "Configurações",
+    "collapse": "Recolher menu",
+    "expand": "Expandir menu",
+    "open_menu": "Abrir menu",
+    "count": {
+      "one": "{count} pendente",
+      "other": "{count} pendentes",
+      "zero": "{count} pendentes"
+    }
+  },
+  "auth": {
+    "title": "Acesso protegido",
+    "body": "Este GinHub exige um token de acesso. Ele foi definido por quem configurou o servidor, na variável GINHUB_ACCESS_TOKEN.",
+    "token": "Token de acesso",
+    "hint": "O token fica guardado em um cookie HttpOnly deste navegador.",
+    "invalid": "Token inválido.",
+    "submit": "Entrar"
+  },
+  "batch": {
+    "starting": "Iniciando…",
+    "running": "{done} de {total} concluídas",
+    "overall": "Progresso geral",
+    "item_progress": "Progresso de {name}",
+    "done_summary": "Concluídas: {succeeded} · Falhas: {failed} · Não executadas: {skipped}"
+  },
+  "bulk": {
+    "label": "Ações em lote",
+    "selected": {
+      "one": "{count} selecionado",
+      "other": "{count} selecionados",
+      "zero": "{count} selecionados"
+    },
+    "clear": "Limpar seleção",
+    "select_all": "Selecionar todos",
+    "select_page": "Selecionar esta página",
+    "select_item": "Selecionar {name}",
+    "update": {
+      "one": "Atualizar ({count})",
+      "other": "Atualizar ({count})",
+      "zero": "Atualizar ({count})"
+    },
+    "enable": {
+      "one": "Ativar ({count})",
+      "other": "Ativar ({count})",
+      "zero": "Ativar ({count})"
+    },
+    "disable": {
+      "one": "Desativar ({count})",
+      "other": "Desativar ({count})",
+      "zero": "Desativar ({count})"
+    },
+    "remove": {
+      "one": "Remover ({count})",
+      "other": "Remover ({count})",
+      "zero": "Remover ({count})"
+    }
+  },
+  "commands": {
+    "title": "Comando oficial da ferramenta",
+    "default_reason": "Esta operação pertence à própria ferramenta. Execute o comando abaixo no seu terminal.",
+    "not_executed": "O GinHub não executa este comando. Depois de executá-lo, o inventário é atualizado na próxima varredura."
+  },
+  "connection": {
+    "connecting": "Conectando ao servidor…",
+    "open": "Conectado em tempo real",
+    "reconnecting": "Reconectando…",
+    "offline": "Sem conexão com o servidor",
+    "browser_offline": "Você está sem internet. Os dados exibidos podem estar desatualizados.",
+    "server_lost": "Conexão com o servidor interrompida. Tentando reconectar…"
+  },
+  "dashboard": {
+    "lede": "{integrations} integrações em {installations} instalações, em {tools} ferramentas detectadas.",
+    "all_good": "Nada precisa da sua atenção agora.",
+    "needs_you": {
+      "one": "{count} item precisa da sua atenção",
+      "other": "{count} itens precisam da sua atenção",
+      "zero": "{count} itens precisam da sua atenção"
+    },
+    "attention": {
+      "updates": {
+        "one": "{count} atualização disponível",
+        "other": "{count} atualizações disponíveis",
+        "zero": "{count} atualizações disponíveis"
+      },
+      "tool_updates": {
+        "one": "{count} ferramenta de IA tem nova versão",
+        "other": "{count} ferramentas de IA têm nova versão",
+        "zero": "{count} ferramentas de IA têm nova versão"
+      },
+      "problems": {
+        "one": "{count} instalação com problema",
+        "other": "{count} instalações com problemas",
+        "zero": "{count} instalações com problemas"
+      },
+      "alerts": {
+        "one": "{count} alerta importante não lido",
+        "other": "{count} alertas importantes não lidos",
+        "zero": "{count} alertas importantes não lidos"
+      },
+      "conflicts": {
+        "one": "{count} integração com versões diferentes",
+        "other": "{count} integrações com versões diferentes",
+        "zero": "{count} integrações com versões diferentes"
+      },
+      "modified": {
+        "one": "{count} instalação modificada localmente",
+        "other": "{count} instalações modificadas localmente",
+        "zero": "{count} instalações modificadas localmente"
+      },
+      "update_errors": {
+        "one": "{count} verificação de versão falhou",
+        "other": "{count} verificações de versão falharam",
+        "zero": "{count} verificações de versão falharam"
+      }
+    },
+    "check_now": "Verificar agora",
+    "check_started": "Verificação iniciada",
+    "check_started_body": "O resultado aparece aqui e na central de notificações.",
+    "check_failed": "Não foi possível iniciar a verificação",
+    "last_check": "Última verificação {when}",
+    "empty_title": "Nenhuma integração encontrada ainda",
+    "empty_body": "Faça uma varredura nas ferramentas detectadas ou cadastre projetos para encontrar instalações locais.",
+    "inventory_title": "Inventário por ferramenta",
+    "local": "Locais",
+    "problems": "Problemas",
+    "duplicates": "Em mais de uma ferramenta",
+    "managed": "Gerenciadas pelo GinHub",
+    "unknown_source": "Sem origem conhecida",
+    "monitoring_title": "Monitoramento",
+    "notifications_title": "Notificações não lidas",
+    "no_unread": "Nenhuma notificação não lida",
+    "see_all": "Ver todas",
+    "recent_ops": "Operações recentes",
+    "no_ops": "Nenhuma operação registrada",
+    "tools_title": "Ferramentas de IA",
+    "see_tools": "Ver ferramentas",
+    "tool_update_to": "Nova versão {version}",
+    "push_title": "Receba alertas com o navegador fechado",
+    "push_body": "Ative as notificações do sistema para saber de novas versões e falhas mesmo sem o GinHub aberto.",
+    "push_action": "Configurar notificações",
+    "worker": {
+      "active": "Monitoramento ativo",
+      "active_hint": "O serviço em segundo plano está verificando atualizações, mesmo com esta página fechada.",
+      "stalled": "Monitoramento parado",
+      "stalled_hint": "O serviço em segundo plano não responde. Veja os logs do container.",
+      "disabled": "Monitoramento desligado",
+      "disabled_hint": "O serviço em segundo plano foi desligado com GINHUB_WORKER=0.",
+      "inactive": "Inativo"
+    }
+  },
+  "dates": {
+    "unknown": "Desconhecida",
+    "estimated_suffix": "(estimada)",
+    "from_files": "pela data dos arquivos",
+    "today": "Hoje",
+    "yesterday": "Ontem",
+    "confidence": {
+      "proven": "Data comprovada pelos registros da ferramenta",
+      "estimated": "Data estimada pelos arquivos",
+      "unknown": "Data desconhecida"
+    }
+  },
+  "docs": {
+    "general": "Geral",
+    "per_tool": "Documentação por ferramenta",
+    "how_to_use": "Como usar",
+    "invocation": "Como acionar",
+    "automatic": "Uso automático",
+    "after_install": "Depois de instalar",
+    "limitations": "Limitações",
+    "operations": "O que o GinHub consegue fazer",
+    "from_repository": "Do repositório",
+    "no_tool_sections": "O repositório não traz instruções específicas para esta ferramenta.",
+    "official_sources": "Fontes oficiais:",
+    "installed_in": {
+      "one": "Instalada em {count} lugar",
+      "other": "Instalada em {count} lugares",
+      "zero": "Instalada em {count} lugares"
+    },
+    "not_installed": "Não instalada nesta ferramenta",
+    "none": "Sem documentação",
+    "none_body": "Não foi encontrado README nem documentação nesta integração.",
+    "truncated": "Arquivo longo: exibindo só o início.",
+    "skills": "Skills",
+    "commands": "Comandos",
+    "agents": "Agentes",
+    "hooks": "Hooks",
+    "mcp": "Servidores MCP",
+    "op": {
+      "install": "Instalar",
+      "toggle": "Ativar e desativar",
+      "remove": "Remover",
+      "update": "Atualizar"
+    }
+  },
+  "errors": {
+    "generic_title": "Algo deu errado",
+    "generic_body": "A operação não foi concluída. Tente novamente.",
+    "offline_title": "Sem conexão com o servidor",
+    "offline_body": "O backend do GinHub não respondeu. Verifique se o container está em execução.",
+    "not_found_title": "Não encontrado",
+    "forbidden_title": "Acesso negado",
+    "codes": {
+      "already_restored": "Este backup já foi restaurado.",
+      "analysis_expired": "A análise expirou. Analise o repositório de novo.",
+      "backup_expired": "O backup desta operação não existe mais.",
+      "clone_failed": "Não foi possível baixar o repositório.",
+      "confirmation_required": "A operação precisa ser confirmada.",
+      "invalid_job_config": "Intervalo de verificação inválido.",
+      "invalid_preferences": "Preferências inválidas.",
+      "invalid_settings": "Configurações inválidas.",
+      "invalid_subscription": "Assinatura de push inválida.",
+      "invalid_url": "Informe a URL de um repositório Git (https://… ou git@…).",
+      "name_required": "Informe um nome.",
+      "no_backup": "Esta operação não tem backup.",
+      "no_subscription": "Este navegador não tem assinatura de push.",
+      "not_a_directory": "O caminho não é um diretório.",
+      "not_finished": "A operação ainda não terminou.",
+      "nothing_selected": "Nada foi selecionado.",
+      "not_writable": "O GinHub não tem permissão de escrita neste diretório.",
+      "path_not_absolute": "Use um caminho absoluto.",
+      "path_required": "Informe um caminho.",
+      "plan_expired": "O plano expirou. Revise a operação de novo.",
+      "project_required": "Escolha um projeto para a instalação local.",
+      "project_unavailable": "O diretório do projeto não está acessível.",
+      "ref_not_found": "Branch, tag ou commit não encontrado no repositório.",
+      "repository_unreachable": "O repositório não respondeu. Verifique a URL e a conexão.",
+      "unknown_package": "Pacote desconhecido nesta análise.",
+      "unknown_project": "Projeto desconhecido.",
+      "unknown_tool": "Ferramenta desconhecida.",
+      "project_exists": "Este projeto já está cadastrado.",
+      "no_project_roots": "Nenhum diretório de projetos foi montado no container.",
+      "outside_project_roots": "O caminho está fora dos diretórios de projetos montados.",
+      "path_not_found": "O caminho não existe dentro do container.",
+      "not_found": "Item não encontrado.",
+      "forbidden": "Operação não permitida.",
+      "unauthorized": "Token de acesso ausente ou inválido.",
+      "unsupported": "Operação não suportada por esta ferramenta.",
+      "database_error": "Erro no banco de dados. Veja os logs do servidor.",
+      "internal_error": "Erro interno. Veja os logs do servidor.",
+      "host_not_allowed": "Endereço não permitido. Adicione-o em GINHUB_ALLOWED_HOSTS.",
+      "csrf": "Requisição recusada pela proteção contra CSRF.",
+      "cross_origin": "Requisição de outra origem recusada.",
+      "permission_denied": "Permissão de notificações negada.",
+      "permission_dismissed": "O pedido de permissão foi fechado.",
+      "insecure_context": "Notificações push exigem HTTPS ou localhost.",
+      "no_service_worker": "Este navegador não suporta Service Workers.",
+      "no_push": "Este navegador não suporta a Push API.",
+      "no_notifications": "Este navegador não suporta notificações."
+    }
+  },
+  "events": {
+    "fallback": {
+      "title": "GinHub",
+      "body": "Novo evento: {event}"
+    },
+    "tool_update_available": {
+      "title": "{tool} — Nova atualização disponível",
+      "body": "Versão {latest} disponível (instalada: {installed}).",
+      "action": "Leia as notas da versão e atualize pelo comando oficial da ferramenta. O GinHub não atualiza ferramentas de IA."
+    },
+    "integration_update_available": {
+      "title": "{name} — Nova versão encontrada",
+      "body": "{tool}: {installed} → {available}",
+      "body_unknown_installed": "{tool}: versão {available} disponível",
+      "action": "Veja as alterações e atualize esta instalação quando quiser. Nada é atualizado sem a sua confirmação."
+    },
+    "integration_update_pinned": {
+      "title": "{name} — Existe versão mais nova",
+      "body": "Fixada em {pinned}; {newest} está disponível.",
+      "action": "A instalação está fixada em uma tag ou commit e não será trocada sozinha. Atualize só se quiser sair da versão fixada."
+    },
+    "operation_failed": {
+      "title": "Operação — Falha que precisa de atenção",
+      "body": "{operation} de {name} ({tool}) falhou: {error}",
+      "action": "Veja o erro no histórico. Se houver backup, você pode restaurar a instalação anterior."
+    },
+    "update_failed": {
+      "title": "Atualização — Uma operação falhou e precisa de atenção",
+      "body": "{name} ({tool}): {error}",
+      "action": "Veja o erro e tente de novo. A instalação anterior foi restaurada quando possível."
+    },
+    "operation_interrupted": {
+      "title": "Operação interrompida",
+      "body": "{operation} de {name} foi interrompida por uma reinicialização.",
+      "action": "Confira o estado da instalação no inventário e repita a operação se necessário."
+    },
+    "incompatibility_detected": {
+      "title": "{tool} — Incompatibilidade identificada",
+      "body": "{name}: {reason}",
+      "action": "Veja a matriz de compatibilidade da integração para entender o que não funciona."
+    },
+    "vulnerability_found": {
+      "title": "Segurança — Alerta para {name}",
+      "body": "{advisory} ({severity}): {summary}",
+      "action": "Leia o alerta na fonte e atualize ou remova a integração conforme a recomendação do mantenedor."
+    },
+    "file_conflict": {
+      "title": "{name} — Conflito de arquivos",
+      "body": "{count} arquivo(s) alterados localmente e na origem.",
+      "action": "Revise as diferenças antes de atualizar e escolha manter suas alterações ou sobrescrevê-las."
+    },
+    "local_modification": {
+      "title": "{name} — Arquivos modificados localmente",
+      "body": "{tool}: a instalação difere da versão instalada pelo GinHub.",
+      "action": "Se as mudanças forem suas, elas serão preservadas na próxima atualização. Se não, investigue a origem."
+    },
+    "installation_problem": {
+      "title": "{name} — Instalação com problema",
+      "body": "{tool}: {detail}",
+      "action": "Abra os detalhes da instalação para ver o problema e como corrigir."
+    },
+    "installation_found": {
+      "title": "{name} — Nova instalação encontrada",
+      "body": "{tool} ({scope})",
+      "action": "Nenhuma ação necessária. A instalação foi adicionada ao inventário."
+    },
+    "installation_disappeared": {
+      "title": "{name} — Instalação removida fora do GinHub",
+      "body": "{tool}: {path}",
+      "action": "Se a remoção não foi intencional, reinstale a integração."
+    },
+    "installations_disappeared": {
+      "title": "Inventário — Instalações removidas",
+      "body": "{count} instalações deixaram de existir no disco.",
+      "action": "Confira o inventário. Se a remoção não foi intencional, reinstale as integrações."
+    },
+    "installation_problems": {
+      "title": "Inventário — Instalações com problemas",
+      "body": "{count} instalações apresentam problemas.",
+      "action": "Filtre o inventário por problemas para ver cada caso."
+    },
+    "installations_found": {
+      "title": "Inventário — Novas instalações",
+      "body": "{count} novas instalações encontradas.",
+      "action": "Nenhuma ação necessária. As instalações foram adicionadas ao inventário."
+    },
+    "repo_archived": {
+      "title": "{name} — Repositório arquivado",
+      "body": "{repo} foi arquivado pelo mantenedor.",
+      "action": "Não haverá novas versões. Considere procurar uma alternativa mantida."
+    },
+    "repo_unavailable": {
+      "title": "{name} — Repositório indisponível",
+      "body": "{repo} foi removido ou ficou privado.",
+      "action": "A instalação continua funcionando, mas não recebe atualizações. Confira se o projeto mudou de endereço."
+    },
+    "license_changed": {
+      "title": "{name} — Licença alterada",
+      "body": "{old} → {new}",
+      "action": "Leia a nova licença antes de atualizar."
+    },
+    "monitored_dir_missing": {
+      "title": "Projeto — Diretório monitorado ausente",
+      "body": "{path}",
+      "action": "Verifique se o diretório foi movido ou se o volume do Docker deixou de ser montado."
+    },
+    "config_invalid": {
+      "title": "{tool} — Configuração inválida",
+      "body": "{file}: {error}",
+      "action": "Corrija o arquivo de configuração. O GinHub não altera arquivos que não consegue ler."
+    },
+    "check_failed": {
+      "title": "Verificação falhou",
+      "body": "{check}: {error}",
+      "action": "A verificação será repetida automaticamente. Se persistir, veja os logs do servidor."
+    },
+    "global_local_conflict": {
+      "title": "{name} — Versões global e local diferentes",
+      "body": "{tool} · {project}",
+      "action": "A ferramenta pode carregar uma versão diferente da esperada. Alinhe as versões ou remova uma delas."
+    },
+    "test": {
+      "title": "GinHub — Notificação de teste",
+      "body": "Se você está lendo isto, o Web Push funciona neste navegador.",
+      "action": "Nenhuma ação necessária."
+    }
+  },
+  "filters": {
+    "title": "Filtros",
+    "clear": "Limpar filtros",
+    "tool": "Ferramenta",
+    "kind": "Tipo",
+    "scope": "Escopo",
+    "status": "Status",
+    "update": "Atualização",
+    "origin": "Origem",
+    "managed": "Gerenciamento",
+    "managed_hub": "Instaladas pelo GinHub",
+    "managed_external": "Instaladas por fora",
+    "flag": "Situação",
+    "project": "Projeto",
+    "category": "Categoria",
+    "priority": "Prioridade",
+    "operation": "Operação"
+  },
+  "flags": {
+    "duplicates": "Em mais de uma ferramenta",
+    "conflicts": "Versões diferentes",
+    "modified": "Modificada localmente",
+    "problems": "Com problemas",
+    "unknown_source": "Sem origem conhecida",
+    "duplicate": "Duplicada",
+    "conflict": "Versões diferentes",
+    "problem": "Problema"
+  },
+  "flow": {
+    "preparing": "Preparando o plano…",
+    "plan_failed": "Não foi possível preparar a operação",
+    "start_failed": "Não foi possível iniciar a operação",
+    "background_hint": "Você pode fechar esta janela; a operação continua em segundo plano.",
+    "hide": "Ocultar"
+  },
+  "formats": {
+    "agent_skill": "Agent Skill (SKILL.md)",
+    "claude_plugin": "Plugin do Claude Code",
+    "codex_plugin": "Plugin do Codex",
+    "opencode_plugin": "Plugin do OpenCode",
+    "antigravity_plugin": "Plugin do Antigravity"
+  },
+  "history": {
+    "title": "Histórico",
+    "description": "Todas as operações feitas pelo GinHub, com backups e restauração.",
+    "views": "Visões do histórico",
+    "view": {
+      "operations": "Operações",
+      "backups": "Backups"
+    },
+    "search": "Buscar por integração, caminho ou erro",
+    "empty": "Nenhuma operação ainda",
+    "empty_body": "Instalações, atualizações e remoções feitas pelo GinHub aparecem aqui.",
+    "details": "Detalhes",
+    "rollback": "Restaurar",
+    "restored": "restaurada",
+    "restored_at": "Restaurado em {when}",
+    "no_backup": "Sem backup",
+    "started": "Início",
+    "finished": "Fim",
+    "message": "Mensagem",
+    "error": "Erro",
+    "backup": "Backup",
+    "technical": "Dados técnicos",
+    "created": "Criado",
+    "original": "Local original",
+    "size": "Tamanho",
+    "config_files": {
+      "one": "+ {count} arquivo de configuração",
+      "other": "+ {count} arquivos de configuração",
+      "zero": "+ {count} arquivos de configuração"
+    },
+    "restorable": "Restaurável",
+    "not_restorable": "Não restaurável",
+    "no_backups": "Nenhum backup",
+    "no_backups_body": "Antes de atualizar ou remover, o GinHub guarda uma cópia da instalação aqui.",
+    "backups_note": "Backups antigos são apagados automaticamente conforme o período de retenção definido nas configurações."
+  },
+  "install": {
+    "title": "Instalar integração",
+    "description": "Instale uma Skill ou Plugin a partir de um repositório Git, escolhendo ferramentas e escopo.",
+    "progress": "Etapas da instalação",
+    "step": {
+      "source": "Origem",
+      "select": "Destino",
+      "review": "Revisão",
+      "run": "Execução"
+    },
+    "url": "URL do repositório",
+    "url_hint": "Repositório Git público, por exemplo https://github.com/dono/repositorio",
+    "url_required": "Informe a URL do repositório.",
+    "ref": "Branch, tag ou commit",
+    "ref_hint": "Vazio usa a branch padrão. Uma tag ou commit fixa a versão.",
+    "analyze": "Analisar repositório",
+    "analyzing": "Baixando e analisando o repositório. Nenhum script dele é executado.",
+    "safety_title": "Instalação segura",
+    "safety_body": "O GinHub copia somente arquivos. Scripts e comandos do repositório nunca são executados automaticamente.",
+    "change_source": "Trocar origem",
+    "default_ref": "Branch padrão ({name})",
+    "pinned": "Versão fixa",
+    "version": "Versão",
+    "declared_tools": "Ferramentas declaradas",
+    "packages_title": {
+      "one": "{count} pacote encontrado",
+      "other": "{count} pacotes encontrados",
+      "zero": "{count} pacotes encontrados"
+    },
+    "no_packages": "Nada instalável encontrado",
+    "no_packages_body": "O repositório não contém SKILL.md nem manifesto de plugin de uma ferramenta suportada.",
+    "files": {
+      "one": "{count} arquivo · {size}",
+      "other": "{count} arquivos · {size}",
+      "zero": "{count} arquivos · {size}"
+    },
+    "bundled": "Inclui as skills: {list}",
+    "symlinks_title": "Links simbólicos ignorados",
+    "symlinks_body": {
+      "one": "{count} link simbólico do repositório não será copiado, por segurança.",
+      "other": "{count} links simbólicos do repositório não serão copiados, por segurança.",
+      "zero": "{count} links simbólicos do repositório não serão copiados, por segurança."
+    },
+    "commands_title": "Comandos documentados no repositório",
+    "commands_body": "Encontrados no README ou em scripts. O GinHub não os executa; revise antes de rodar algum por conta própria.",
+    "scope": "Escopo",
+    "local_project": "Local (projeto)",
+    "choose_project": "Escolha um projeto",
+    "no_projects": "Nenhum projeto cadastrado.",
+    "add_project": "Cadastrar projeto",
+    "targets_for": "Ferramentas de destino para {name}",
+    "selected_targets": {
+      "one": "{count} destino selecionado",
+      "other": "{count} destinos selecionados",
+      "zero": "{count} destinos selecionados"
+    },
+    "tool_not_detected": "Ferramenta não detectada",
+    "mech_hub": "O GinHub instala",
+    "mech_command": "Por comando da ferramenta",
+    "mech_unsupported": "Não suportado",
+    "review": "Revisar instalação",
+    "plan_failed": "Não foi possível preparar a instalação",
+    "back": "Voltar",
+    "review_title": "Revise as alterações",
+    "review_body": "Origem: {url} @ {ref}",
+    "copies": {
+      "one": "Copia {count} arquivo ({size})",
+      "other": "Copia {count} arquivos ({size})",
+      "zero": "Copia {count} arquivos ({size})"
+    },
+    "also_loaded": "Esta pasta também é carregada por:",
+    "pinned_note": "Esta instalação ficará fixada nesta tag ou commit. O GinHub avisa sobre versões novas, mas não a troca sozinho.",
+    "acknowledge": "Entendo que plugins executam código dentro da ferramenta e revisei a origem.",
+    "confirm": {
+      "one": "Instalar ({count})",
+      "other": "Instalar ({count})",
+      "zero": "Instalar ({count})"
+    },
+    "start_failed": "Não foi possível iniciar a instalação",
+    "running": "Instalando…",
+    "finished": "Instalação concluída",
+    "done": "Instalação concluída",
+    "done_with_errors": "A instalação terminou com falhas",
+    "see_inventory": "Ver no inventário",
+    "another": "Instalar outra"
+  },
+  "integration": {
+    "sections": "Seções da integração",
+    "tab": {
+      "overview": "Visão geral",
+      "installations": "Instalações",
+      "compatibility": "Compatibilidade",
+      "docs": "Documentação",
+      "history": "Histórico"
+    },
+    "check": "Verificar atualizações",
+    "check_started": "Verificação de atualizações iniciada",
+    "check_failed": "Não foi possível verificar atualizações",
+    "update_all": {
+      "one": "Atualizar ({count})",
+      "other": "Atualizar todas ({count})",
+      "zero": "Atualizar todas ({count})"
+    },
+    "remove_all": "Remover de todas",
+    "origin": "Origem",
+    "repository": "Repositório",
+    "no_repository": "Origem não identificada",
+    "ref": "Branch / tag",
+    "commit": "Commit",
+    "subpath": "Subpasta",
+    "source_evidence": "Como a origem foi identificada",
+    "origin_kind": "Tipo de origem",
+    "format": "Formato",
+    "license": "Licença",
+    "installed": "Instalada em",
+    "first_seen": "Encontrada pelo GinHub em",
+    "last_modified": "Última modificação",
+    "last_check": "Última verificação",
+    "check_note": "Observação",
+    "managed_by": "Instalada pelo GinHub",
+    "managed_yes": "Sim",
+    "managed_no": "Não, instalada por fora",
+    "findings": "Situação",
+    "finding": {
+      "duplicate": {
+        "one": "Instalada em {count} ferramenta.",
+        "other": "Instalada em {count} ferramentas.",
+        "zero": "Instalada em {count} ferramentas."
+      },
+      "global_and_local": "Existe instalação global e local.",
+      "version_conflict": "Há versões diferentes entre as instalações.",
+      "modified": "Há arquivos modificados localmente.",
+      "problem": "Uma ou mais instalações têm problemas.",
+      "unknown_source": "A origem não foi identificada; atualizações não podem ser verificadas.",
+      "managed": {
+        "one": "{count} instalação gerenciada pelo GinHub.",
+        "other": "{count} instalações gerenciadas pelo GinHub.",
+        "zero": "{count} instalações gerenciadas pelo GinHub."
+      },
+      "none": "Nenhum ponto de atenção."
+    },
+    "where": "Onde está instalada",
+    "actions_for": "Ações para {tool}",
+    "details": "Detalhes",
+    "update_this": "Atualizar esta instalação",
+    "remove_this": "Remover esta instalação",
+    "read_only": "Instalação somente leitura (embutida ou sincronizada pela ferramenta).",
+    "via_command": "Feito pelo comando oficial da ferramenta",
+    "pinned": "fixada",
+    "pinned_hint": "Fixada em uma tag ou commit: não é atualizada para a versão mais recente sem você pedir.",
+    "whats_new": "O que mudou",
+    "changelog": "Changelog",
+    "no_history": "Sem operações",
+    "no_history_body": "Operações feitas pelo GinHub nesta integração aparecem aqui."
+  },
+  "inventory": {
+    "title": "Inventário",
+    "description": "Todas as Skills e Plugins encontrados nas ferramentas e projetos autorizados.",
+    "views": "Visões do inventário",
+    "view": {
+      "integrations": "Integrações",
+      "installations": "Instalações",
+      "matrix": "Compatibilidade"
+    },
+    "install": "Instalar",
+    "scan": "Varrer agora",
+    "scan_started": "Varredura iniciada",
+    "scan_started_body": "O inventário é atualizado ao terminar.",
+    "scan_failed": "Não foi possível iniciar a varredura",
+    "empty": "Nenhuma Skill ou Plugin encontrado",
+    "empty_body": "Faça uma varredura das ferramentas ou cadastre projetos para encontrar instalações locais.",
+    "add_projects": "Cadastrar projetos",
+    "no_results": "Nenhum resultado",
+    "no_results_body": "Nenhum item corresponde aos filtros. Ajuste ou limpe os filtros.",
+    "n_global": {
+      "one": "{count} global",
+      "other": "{count} globais",
+      "zero": "{count} globais"
+    },
+    "n_local": {
+      "one": "{count} local",
+      "other": "{count} locais",
+      "zero": "{count} locais"
+    },
+    "n_disabled": {
+      "one": "{count} desativada",
+      "other": "{count} desativadas",
+      "zero": "{count} desativadas"
+    },
+    "n_updates": {
+      "one": "{count} atualização",
+      "other": "{count} atualizações",
+      "zero": "{count} atualizações"
+    },
+    "n_versions": {
+      "one": "{count} versão",
+      "other": "{count} versões",
+      "zero": "{count} versões"
+    },
+    "installed_at": "Instalada em",
+    "installed_here": "Instalada nesta ferramenta",
+    "installed_short": "instalada",
+    "locally_modified": "Modificada localmente",
+    "managed": "GinHub"
+  },
+  "jobs": {
+    "names": {
+      "inventory_scan": "Varredura do inventário",
+      "check_integration_updates": "Atualizações de Skills e Plugins",
+      "check_tool_updates": "Atualizações das ferramentas de IA",
+      "cleanup": "Limpeza"
+    },
+    "help": {
+      "inventory_scan": "Procura instalações novas, removidas ou alteradas nas ferramentas e projetos.",
+      "check_integration_updates": "Consulta os repositórios de origem em busca de versões novas, arquivamentos e alertas de segurança.",
+      "check_tool_updates": "Compara as versões instaladas das ferramentas com as fontes oficiais.",
+      "cleanup": "Apaga notificações expiradas, backups antigos e registros de instalações removidas."
+    },
+    "status": {
+      "succeeded": "concluída",
+      "failed": "falhou",
+      "interrupted": "interrompida",
+      "running": "em execução",
+      "unknown": "sem dados"
+    },
+    "running": "Em execução",
+    "never": "Nunca executada",
+    "next": "Próxima {when}",
+    "disabled": "Desativada",
+    "failed": "Falhou"
+  },
+  "kinds": {
+    "skill": "Skill",
+    "plugin": "Plugin"
+  },
+  "kinds_plural": {
+    "skill": "Skills",
+    "plugin": "Plugins"
+  },
+  "language": {
+    "label": "Idioma"
+  },
+  "mechanism": {
+    "hub": "GinHub",
+    "command": "Comando",
+    "unsupported": "Não suportado"
+  },
+  "mechanism_help": {
+    "hub": "O GinHub executa a operação diretamente nos arquivos, com backup.",
+    "command": "A ferramenta controla esta operação. O GinHub mostra o comando oficial para você executar.",
+    "unsupported": "A ferramenta não oferece um mecanismo documentado e seguro para esta operação."
+  },
+  "notfound": {
+    "title": "Página não encontrada",
+    "body": "O endereço não corresponde a nenhuma tela do GinHub.",
+    "home": "Ir para o painel"
+  },
+  "categories": {
+    "updates": "Atualizações",
+    "security": "Segurança",
+    "compatibility": "Compatibilidade",
+    "tools": "Ferramentas de IA",
+    "integrations": "Skills e Plugins",
+    "projects": "Projetos",
+    "installations": "Instalações",
+    "system": "Sistema",
+    "general": "Informações gerais"
+  },
+  "categories_help": {
+    "updates": "Novas versões de Skills e Plugins.",
+    "security": "Vulnerabilidades conhecidas e alertas dos mantenedores.",
+    "compatibility": "Integrações que deixaram de funcionar em alguma ferramenta.",
+    "tools": "Novas versões do Claude Code, Codex, OpenCode e Antigravity.",
+    "integrations": "Repositórios arquivados ou removidos e mudanças de licença.",
+    "projects": "Diretórios monitorados ausentes e conflitos entre versões global e local.",
+    "installations": "Instalações novas, removidas, modificadas ou com problemas.",
+    "system": "Falhas de operações e de verificações em segundo plano.",
+    "general": "Avisos informativos."
+  },
+  "priority": {
+    "critical": "Crítica",
+    "high": "Alta",
+    "medium": "Média",
+    "low": "Baixa"
+  },
+  "status": {
+    "active": "Ativa",
+    "disabled": "Desativada",
+    "problem": "Com problema",
+    "unknown": "Desconhecido"
+  },
+  "scope": {
+    "global": "Global",
+    "local": "Local"
+  },
+  "origins": {
+    "user": "Instalada pelo usuário",
+    "marketplace": "Marketplace",
+    "bundled": "Embutida na ferramenta",
+    "synced": "Sincronizada",
+    "skills_dir": "Pasta de skills",
+    "hub": "GinHub",
+    "tool_cli": "CLI da ferramenta"
+  },
+  "refkinds": {
+    "branch": "Branch",
+    "tag": "Tag",
+    "commit": "Commit",
+    "default": "Branch padrão"
+  },
+  "operations": {
+    "kinds": {
+      "install": "Instalação",
+      "update": "Atualização",
+      "remove": "Remoção",
+      "enable": "Ativação",
+      "disable": "Desativação",
+      "rollback": "Restauração"
+    },
+    "status": {
+      "pending": "Na fila",
+      "running": "Em andamento",
+      "succeeded": "Concluída",
+      "failed": "Falhou",
+      "skipped": "Não executada",
+      "interrupted": "Interrompida"
+    }
+  },
+  "compat": {
+    "intro": "Como esta integração funciona em cada ferramenta, com as evidências usadas na avaliação.",
+    "legend": "Legenda da compatibilidade",
+    "status": {
+      "compatible": "Compatível",
+      "partial": "Parcialmente compatível",
+      "incompatible": "Incompatível",
+      "unverified": "Não verificado"
+    },
+    "origin": {
+      "auto": "avaliação automática",
+      "user": "confirmada por você"
+    },
+    "evaluated": "Avaliada em {when}",
+    "not_evaluated": "Ainda não avaliada.",
+    "works": "O que funciona",
+    "not_working": "O que não funciona",
+    "adaptations": "Adaptações necessárias",
+    "unavailable": "Recursos indisponíveis",
+    "evidence": {
+      "one": "{count} evidência",
+      "other": "{count} evidências",
+      "zero": "{count} evidências"
+    },
+    "evidence_kind": {
+      "official_docs": "Documentação oficial",
+      "package_structure": "Estrutura do pacote",
+      "maintainer": "Documentação do mantenedor",
+      "installed": "Instalação existente",
+      "user_test": "Teste do usuário"
+    },
+    "your_test": "Seu teste",
+    "works_btn": "Funciona",
+    "fails_btn": "Não funciona",
+    "clear_test": "Apagar meu teste",
+    "note_label": "Observação do teste em {tool}",
+    "note_placeholder": "Observação (opcional)",
+    "test_saved": "Teste registrado",
+    "test_cleared": "Teste apagado",
+    "test_failed": "Não foi possível registrar o teste",
+    "user_tested": "Confirmado por você"
+  },
+  "capabilities": {
+    "claude": {
+      "skill": {
+        "install": "Copia a pasta da skill para ~/.claude/skills ou <projeto>/.claude/skills.",
+        "toggle": "Grava skillOverrides em ~/.claude/settings.json (global) ou .claude/settings.local.json (projeto), o mesmo arquivo do menu /skills.",
+        "remove": "Remove a pasta da skill depois de um backup.",
+        "update": "Atualiza os arquivos a partir da origem, preservando alterações locais quando você escolher."
+      },
+      "plugin": {
+        "install": "Plugins de URL Git são copiados como plugin de pasta de skills. Plugins de marketplace usam claude plugin install.",
+        "toggle": "Edita enabledPlugins no arquivo de configurações do escopo da instalação.",
+        "remove": "Plugins de marketplace pertencem ao Claude Code: use claude plugin uninstall.",
+        "update": "Plugins de marketplace pertencem ao Claude Code: use claude plugin update."
+      }
+    },
+    "codex": {
+      "skill": {
+        "install": "Copia a pasta da skill para ~/.agents/skills ou <projeto>/.agents/skills.",
+        "toggle": "Grava [[skills.config]] com enabled = false em ~/.codex/config.toml. Reinicie o Codex para aplicar.",
+        "remove": "Remove a pasta da skill depois de um backup.",
+        "update": "Atualiza os arquivos a partir da origem, preservando alterações locais quando você escolher."
+      },
+      "plugin": {
+        "install": "Plugins do Codex vêm de marketplaces: use codex plugin add.",
+        "toggle": "Edita [plugins.\"id\"].enabled em ~/.codex/config.toml.",
+        "remove": "Use codex plugin remove.",
+        "update": "Use codex plugin marketplace upgrade."
+      }
+    },
+    "opencode": {
+      "skill": {
+        "install": "Copia a pasta da skill para ~/.config/opencode/skills ou <projeto>/.opencode/skills.",
+        "toggle": "O OpenCode controla skills por regras de permissão, e o formato honrado varia entre versões. O GinHub não altera isso automaticamente.",
+        "remove": "Remove a pasta da skill depois de um backup.",
+        "update": "Atualiza os arquivos a partir da origem, preservando alterações locais quando você escolher."
+      },
+      "plugin": {
+        "install": "Copia o plugin local para ~/.config/opencode/plugins ou <projeto>/.opencode/plugins. Plugins executam código: exige confirmação.",
+        "toggle": "Não há chave documentada para desativar um plugin local. Mova ou remova o arquivo.",
+        "remove": "Remove os arquivos do plugin depois de um backup.",
+        "update": "Atualiza os arquivos do plugin a partir da origem."
+      }
+    },
+    "antigravity": {
+      "skill": {
+        "install": "Copia a pasta da skill para ~/.gemini/config/skills ou <projeto>/.agents/skills.",
+        "toggle": "O Antigravity não documenta como desativar uma skill individual.",
+        "remove": "Remove a pasta da skill depois de um backup.",
+        "update": "Atualiza os arquivos a partir da origem, preservando alterações locais quando você escolher."
+      },
+      "plugin": {
+        "install": "Copia a pasta do plugin para ~/.gemini/config/plugins ou <projeto>/.agents/plugins.",
+        "toggle": "O estado fica em ~/.gemini/config/config.json, que não deve ser editado à mão: use agy plugin enable/disable.",
+        "remove": "Remove a pasta do plugin depois de um backup.",
+        "update": "Atualiza os arquivos do plugin a partir da origem."
+      }
+    }
+  },
+  "notifications": {
+    "title": "Notificações",
+    "description": "Alertas de atualizações, segurança, compatibilidade e problemas nas instalações.",
+    "views": "Visões das notificações",
+    "view": {
+      "active": "Recentes",
+      "unread": "Não lidas",
+      "archived": "Arquivadas",
+      "all": "Todas"
+    },
+    "search": "Buscar notificações",
+    "total": {
+      "one": "{count} notificação",
+      "other": "{count} notificações",
+      "zero": "{count} notificações"
+    },
+    "read_all": "Marcar todas como lidas",
+    "preferences": "Preferências",
+    "mark_read": "Marcar como lida",
+    "mark_unread": "Marcar como não lida",
+    "archive": "Arquivar",
+    "unarchive": "Desarquivar",
+    "dismiss": "Dispensar",
+    "actions": "Ações da notificação",
+    "action_failed": "Não foi possível atualizar a notificação",
+    "done": {
+      "read": {
+        "one": "{count} notificação marcada como lida",
+        "other": "{count} notificações marcadas como lidas",
+        "zero": "{count} notificações marcadas como lidas"
+      },
+      "unread": {
+        "one": "{count} notificação marcada como não lida",
+        "other": "{count} notificações marcadas como não lidas",
+        "zero": "{count} notificações marcadas como não lidas"
+      },
+      "archive": {
+        "one": "{count} notificação arquivada",
+        "other": "{count} notificações arquivadas",
+        "zero": "{count} notificações arquivadas"
+      },
+      "unarchive": {
+        "one": "{count} notificação desarquivada",
+        "other": "{count} notificações desarquivadas",
+        "zero": "{count} notificações desarquivadas"
+      },
+      "dismiss": {
+        "one": "{count} notificação dispensada",
+        "other": "{count} notificações dispensadas",
+        "zero": "{count} notificações dispensadas"
+      }
+    },
+    "unread": "Não lida",
+    "occurrences": {
+      "one": "{count} ocorrência",
+      "other": "{count} ocorrências",
+      "zero": "{count} ocorrências"
+    },
+    "project": "Projeto {name}",
+    "empty": "Nenhuma notificação",
+    "empty_body": "Quando o monitoramento encontrar algo relevante, o alerta aparece aqui.",
+    "no_unread": "Tudo lido",
+    "no_unread_body": "Não há notificações não lidas.",
+    "no_archived": "Nenhuma notificação arquivada",
+    "no_results": "Nenhuma notificação corresponde aos filtros",
+    "not_found": "Notificação não encontrada",
+    "disabled_title": "Notificações desativadas",
+    "disabled_body": "Os eventos continuam registrados, mas nenhum alerta é criado.",
+    "open_settings": "Abrir configurações",
+    "snoozed_title": "Notificações silenciadas",
+    "snoozed_body": "Somente alertas críticos chegam ao sistema até {until}.",
+    "push_offer_title": "Receba alertas no sistema operacional",
+    "push_offer_body": "As notificações push chegam mesmo com o GinHub fechado, nos navegadores compatíveis.",
+    "push_offer_link": "Ativar neste navegador",
+    "recommended": "Ação recomendada",
+    "source": "Origem do evento",
+    "source_hub": "GinHub",
+    "integration": "Integração",
+    "first": "Primeira ocorrência",
+    "last": "Última ocorrência",
+    "read_at": "Lida em",
+    "expires": "Expira em",
+    "delivery": "Entrega push",
+    "center_only": "Somente na central (pelas suas preferências)",
+    "pushed": {
+      "one": "Enviada para {count} dispositivo",
+      "other": "Enviada para {count} dispositivos",
+      "zero": "Enviada para {count} dispositivos"
+    },
+    "push_failed": {
+      "one": "Falhou em {count} dispositivo",
+      "other": "Falhou em {count} dispositivos",
+      "zero": "Falhou em {count} dispositivos"
+    },
+    "push_pending": "Na fila de envio",
+    "push_none": "Nenhum dispositivo inscrito",
+    "resend": "Reenviar push",
+    "resent": "Notificação reenviada",
+    "resend_failed": "Não foi possível reenviar",
+    "open_source": "Abrir fonte",
+    "open": "Abrir",
+    "go": {
+      "view_integration": "Ver integração",
+      "view_update": "Ver alterações",
+      "view_operation": "Ver operação",
+      "view_project": "Ver projetos",
+      "view_settings": "Abrir configurações",
+      "view_tool": "Ver ferramenta",
+      "review_conflicts": "Revisar diferenças",
+      "open_url": "Abrir",
+      "details": "Ver detalhes"
+    }
+  },
+  "pagination": {
+    "label": "Paginação",
+    "previous": "Página anterior",
+    "next": "Próxima página",
+    "page": "Página {page} de {pages}",
+    "range": "{from}–{to} de {total}"
+  },
+  "plan": {
+    "blocked": "Operação bloqueada",
+    "unsupported": "Não suportado nesta ferramenta",
+    "some_blocked": {
+      "one": "{count} item não pode ser executado e será ignorado.",
+      "other": "{count} itens não podem ser executados e serão ignorados.",
+      "zero": "{count} itens não podem ser executados e serão ignorados."
+    },
+    "config_changes": "Configurações alteradas",
+    "creates_file": "novo arquivo",
+    "no_change_needed": "Nenhuma alteração necessária.",
+    "more_files": {
+      "one": "… e mais {count} arquivo",
+      "other": "… e mais {count} arquivos",
+      "zero": "… e mais {count} arquivos"
+    }
+  },
+  "projects": {
+    "title": "Projetos",
+    "description": "Diretórios de projetos que o GinHub pode ler para encontrar instalações locais.",
+    "registered": "Projetos monitorados",
+    "empty": "Nenhum projeto cadastrado",
+    "empty_body": "Cadastre um projeto para acompanhar as Skills e Plugins instalados nele.",
+    "integrations": "Integrações",
+    "last_scan": "Última varredura",
+    "none_found": "Nenhuma encontrada",
+    "missing": "Diretório ausente",
+    "actions": "Ações para {name}",
+    "rename": "Renomear",
+    "new_name": "Novo nome",
+    "rename_failed": "Não foi possível renomear",
+    "stop_monitoring": "Parar de monitorar",
+    "remove_title": "Parar de monitorar {name}?",
+    "remove_body": "O projeto sai do inventário. Nenhum arquivo do projeto é apagado.",
+    "removed": "{name} não é mais monitorado",
+    "remove_failed": "Não foi possível remover o projeto",
+    "add_title": "Cadastrar projeto",
+    "path": "Caminho do projeto",
+    "path_hint": "Caminho absoluto dentro de um diretório de projetos montado no container.",
+    "path_required": "Informe o caminho do projeto.",
+    "name": "Nome",
+    "add": "Cadastrar",
+    "added": "{name} cadastrado",
+    "added_body": "A varredura do projeto começou.",
+    "add_failed": "Não foi possível cadastrar o projeto",
+    "find": "Procurar projetos",
+    "suggestions": "Projetos encontrados",
+    "suggestions_body": "Pastas com repositório Git ou configuração de ferramentas de IA dentro dos diretórios montados.",
+    "no_suggestions": "Nenhum projeto novo encontrado.",
+    "monitor": "Monitorar",
+    "roots_title": "Diretórios autorizados",
+    "roots_body": "O GinHub só enxerga os diretórios de projetos montados no container. Ele não varre o resto do computador.",
+    "roots_how": "Para autorizar outro diretório, adicione-o em GINHUB_PROJECT_ROOTS no arquivo .env e reinicie com docker compose up -d.",
+    "no_roots": "Nenhum diretório de projetos foi montado. Defina GINHUB_PROJECT_ROOTS no .env."
+  },
+  "push": {
+    "intro": "Notificações do sistema operacional chegam mesmo com a página fechada, enquanto o container estiver em execução e o navegador suportar.",
+    "unsupported_title": "Push indisponível neste navegador",
+    "unsupported": {
+      "insecure_context": "Push exige HTTPS ou http://localhost. Acesse o GinHub por localhost ou configure HTTPS.",
+      "no_service_worker": "Este navegador não suporta Service Workers.",
+      "no_push": "Este navegador não suporta a Push API.",
+      "no_notifications": "Este navegador não suporta a Notifications API."
+    },
+    "this_on": "Ativo neste navegador",
+    "this_on_body": "Este navegador recebe as notificações push.",
+    "this_off": "Desativado neste navegador",
+    "this_off_body": "Ative para receber alertas no sistema operacional.",
+    "enable": "Ativar notificações",
+    "enabled": "Notificações ativadas",
+    "enabled_body": "Envie um teste para conferir.",
+    "enable_failed": "Não foi possível ativar as notificações",
+    "disable": "Desativar neste navegador",
+    "disabled": "Notificações desativadas neste navegador",
+    "disable_failed": "Não foi possível desativar",
+    "denied_title": "Permissão negada",
+    "denied_body": "Libere as notificações para este site nas configurações do navegador e tente de novo.",
+    "dismissed": "Pedido de permissão fechado. Você pode tentar de novo quando quiser.",
+    "test": "Enviar teste",
+    "test_sent": "Teste enviado",
+    "test_sent_body": "A notificação deve aparecer em alguns segundos.",
+    "test_failed": "Não foi possível enviar o teste",
+    "devices": "Navegadores e dispositivos inscritos",
+    "no_devices": "Nenhum dispositivo inscrito.",
+    "this_browser": "Este navegador",
+    "added": "inscrito",
+    "last_ok": "última entrega",
+    "failures": {
+      "one": "{count} falha",
+      "other": "{count} falhas",
+      "zero": "{count} falhas"
+    },
+    "device_enabled": "Enviar para {name}",
+    "device_name": "Nome do dispositivo",
+    "rename": "Renomear",
+    "remove": "Remover dispositivo",
+    "update_failed": "Não foi possível atualizar o dispositivo",
+    "limits_title": "Limitações do Web Push",
+    "limits": {
+      "permission": "Depende da permissão concedida no navegador.",
+      "browser": "Depende do suporte do navegador: Chrome, Edge e Firefox suportam; Safari exige macOS 13+ ou iOS 16.4+ com o app na tela inicial.",
+      "secure": "Exige HTTPS ou localhost. Em outro dispositivo da rede local, configure HTTPS.",
+      "network": "O container precisa de acesso de saída aos serviços de push do navegador (Google, Mozilla, Apple).",
+      "closed": "Com a página fechada, a entrega depende de o navegador continuar rodando em segundo plano.",
+      "os": "O sistema operacional pode atrasar ou ocultar notificações (modo não perturbe, economia de bateria)."
+    }
+  },
+  "remove": {
+    "title": {
+      "one": "Remover {count} instalação",
+      "other": "Remover {count} instalações",
+      "zero": "Remover {count} instalações"
+    },
+    "description": "Revise o que será apagado. Um backup é feito antes, sempre que possível.",
+    "deletes": {
+      "one": "Apaga {count} arquivo ({size})",
+      "other": "Apaga {count} arquivos ({size})",
+      "zero": "Apaga {count} arquivos ({size})"
+    },
+    "config_only": "Altera somente arquivos de configuração.",
+    "backup_note": "Um backup é guardado e pode ser restaurado pelo histórico.",
+    "shared_title": "Pasta compartilhada entre ferramentas",
+    "shared_body": "Esta pasta também é carregada por outras ferramentas. Remover aqui remove de todas elas.",
+    "acknowledge": "Revisei os arquivos e configurações que serão afetados.",
+    "confirm": "Remover",
+    "done": "Remoção concluída"
+  },
+  "rollback": {
+    "title": "Restaurar instalação anterior",
+    "description": "Volta a instalação ao estado guardado no backup desta operação.",
+    "operation": "Operação",
+    "path": "Caminho",
+    "backup_from": "Backup de",
+    "restores": {
+      "one": "Restaura {count} arquivo.",
+      "other": "Restaura {count} arquivos.",
+      "zero": "Restaura {count} arquivos."
+    },
+    "config_files": "Também restaura os arquivos de configuração alterados.",
+    "removes_path": "A instalação foi criada por esta operação; restaurar significa removê-la.",
+    "only_this": "Somente esta instalação é afetada. Outras ferramentas e projetos não mudam.",
+    "confirm": "Restaurar",
+    "running": "Restaurando…",
+    "done": "Instalação restaurada",
+    "done_body": "O estado anterior foi recuperado a partir do backup.",
+    "failed": "A restauração falhou",
+    "unavailable": "Restauração indisponível"
+  },
+  "search": {
+    "label": "Buscar no inventário",
+    "placeholder": "Buscar skills e plugins…"
+  },
+  "settings": {
+    "title": "Configurações",
+    "description": "Aparência, notificações, monitoramento e manutenção.",
+    "sections": "Seções das configurações",
+    "section": {
+      "appearance": "Aparência",
+      "notifications": "Notificações",
+      "push": "Notificações do sistema",
+      "monitoring": "Monitoramento",
+      "maintenance": "Manutenção",
+      "about": "Sobre"
+    },
+    "theme": "Tema",
+    "theme_help": "Sistema acompanha a preferência do sistema operacional.",
+    "language": "Idioma",
+    "language_help": "Idioma da interface. As notificações push têm configuração própria.",
+    "notifications_help": "Alterações são salvas automaticamente.",
+    "saving": "Salvando…",
+    "saved": "Salvo",
+    "not_saved": "Não salvo",
+    "save_failed": "Não foi possível salvar",
+    "notif_enabled": "Notificações",
+    "notif_enabled_help": "Desligado, nenhum alerta é criado. As verificações continuam.",
+    "snooze": "Silenciar",
+    "snooze_help": "Pausa as notificações push por um tempo. Alertas críticos continuam chegando.",
+    "snoozed_until": "Silenciado até {until}. Alertas críticos continuam chegando.",
+    "snooze_1h": "1 hora",
+    "snooze_4h": "4 horas",
+    "snooze_tomorrow": "Até amanhã às 8h",
+    "snooze_end": "Encerrar",
+    "quiet": "Horário de silêncio",
+    "quiet_help": "Todos os dias, nesse intervalo, só alertas críticos chegam ao sistema.",
+    "from": "De",
+    "to": "Até",
+    "categories": "Categorias",
+    "categories_help": "Escolha o que aparece na central e o que também chega ao sistema operacional.",
+    "category": "Categoria",
+    "in_center": "Na central",
+    "to_system": "No sistema",
+    "cat_center": "{name} na central",
+    "cat_push": "{name} no sistema operacional",
+    "push_min": "Prioridade mínima para push",
+    "push_min_help": "Alertas abaixo dela ficam somente na central.",
+    "push_language": "Idioma das notificações push",
+    "push_language_help": "O texto é montado no servidor, antes de chegar ao navegador.",
+    "muted_tools": "Ferramentas",
+    "muted_tools_help": "Desligue os alertas de uma ferramenta específica.",
+    "tool_notifications": "Alertas de {tool}",
+    "muted_integrations": "Skills e Plugins silenciados",
+    "muted_integrations_help": "Nenhum alerta é criado para estas integrações.",
+    "mute_search": "Silenciar uma integração…",
+    "unmute": "Voltar a notificar {name}",
+    "advanced": "Avançado",
+    "max_push": "Máximo de push por hora",
+    "max_push_help": "Acima disso, os alertas ficam só na central. Críticos sempre passam.",
+    "dedup": "Janela de deduplicação (horas)",
+    "dedup_help": "O mesmo evento dentro desta janela incrementa a contagem em vez de criar outro alerta.",
+    "retention": "Guardar notificações por (dias)",
+    "retention_help": "Notificações mais antigas são apagadas pela limpeza.",
+    "monitoring_help": "Tarefas em segundo plano executadas pelo servidor, com ou sem esta página aberta.",
+    "worker_disabled": "Serviço em segundo plano desligado",
+    "worker_disabled_body": "Nenhuma verificação automática acontece. Remova GINHUB_WORKER=0 do .env para religar.",
+    "lease": "reserva válida até",
+    "running": "Em execução…",
+    "last_run": "Última execução",
+    "next_run": "próxima",
+    "every": "A cada {interval}",
+    "interval_for": "Intervalo de {name}",
+    "job_enabled": "{name} automática",
+    "run_now": "Executar agora",
+    "job_started": "{name} iniciada",
+    "job_already_running": "Esta tarefa já está em execução",
+    "job_failed": "Não foi possível executar a tarefa",
+    "failures": {
+      "one": "{count} falha seguida",
+      "other": "{count} falhas seguidas",
+      "zero": "{count} falhas seguidas"
+    },
+    "check_on_open": "Verificar ao abrir o GinHub",
+    "check_on_open_help": "Verifica atualizações ao abrir, se a última verificação tiver mais de {minutes} minutos.",
+    "never_auto_update": "O GinHub nunca atualiza Skills, Plugins ou ferramentas sozinho. Ele só verifica e avisa.",
+    "backup_retention": "Guardar backups por (dias)",
+    "backup_retention_help": "Backups mais antigos são apagados e deixam de poder ser restaurados.",
+    "missing_retention": "Esquecer instalações removidas após (dias)",
+    "missing_retention_help": "Instalações que sumiram do disco saem do inventário depois deste prazo.",
+    "check_on_open_min": "Intervalo mínimo ao abrir (minutos)",
+    "check_on_open_min_help": "Evita verificar de novo a cada vez que a página é aberta.",
+    "version": "Versão",
+    "data_dir": "Diretório de dados",
+    "home": "Diretório pessoal do host",
+    "project_roots": "Diretórios de projetos",
+    "writable_roots": "Diretórios com escrita",
+    "none": "Nenhum",
+    "host_probe": "Versões das ferramentas no host",
+    "host_probe_at": "Coletadas em {when}",
+    "host_probe_none": "Não coletadas (rode scripts/host-probe.sh no host)",
+    "github_token": "Token do GitHub",
+    "github_token_yes": "Configurado",
+    "github_token_no": "Não configurado (limite de 60 consultas por hora)",
+    "watcher": "Observação de arquivos",
+    "access": "Acesso",
+    "access_token": "Protegido por token",
+    "access_open": "Aberto (somente pelos endereços permitidos)",
+    "source": "Código-fonte",
+    "env_note": "Estes valores vêm do arquivo .env do Docker Compose. Para mudá-los, edite o .env e reinicie o container."
+  },
+  "sort": {
+    "label": "Ordenar por",
+    "name": "Nome",
+    "updated": "Modificação mais recente",
+    "installed": "Instalação mais recente",
+    "first_seen": "Encontrada mais recentemente",
+    "tools": "Mais ferramentas",
+    "updates": "Atualizações primeiro",
+    "tool": "Ferramenta"
+  },
+  "theme": {
+    "label": "Tema",
+    "light": "Claro",
+    "dark": "Escuro",
+    "system": "Sistema"
+  },
+  "toasts": {
+    "region": "Avisos"
+  },
+  "toggle": {
+    "enable_title": {
+      "one": "Ativar {count} instalação",
+      "other": "Ativar {count} instalações",
+      "zero": "Ativar {count} instalações"
+    },
+    "disable_title": {
+      "one": "Desativar {count} instalação",
+      "other": "Desativar {count} instalações",
+      "zero": "Desativar {count} instalações"
+    },
+    "description": "O GinHub usa o mecanismo de ativação de cada ferramenta. Nenhum arquivo da integração é apagado.",
+    "enable": "Ativar",
+    "disable": "Desativar",
+    "enabled": "Instalação ativada",
+    "disabled": "Instalação desativada",
+    "unsupported": "Esta ferramenta não permite ativar ou desativar"
+  },
+  "tools": {
+    "claude_code": "Claude Code",
+    "codex": "OpenAI Codex",
+    "opencode": "OpenCode",
+    "antigravity": "Antigravity",
+    "title": "Ferramentas",
+    "description": "Ferramentas de IA detectadas, suas versões e o que o GinHub consegue fazer em cada uma.",
+    "check": "Verificar versões",
+    "check_started": "Verificação de versões iniciada",
+    "check_failed": "Não foi possível verificar as versões",
+    "versions": "Versões",
+    "version": "Versão",
+    "installed": "Instalada",
+    "latest": "Mais recente",
+    "checked": "Verificada",
+    "integrations": "Integrações",
+    "counts": "{skills} skills · {plugins} plugins",
+    "not_detected": "Não detectada",
+    "check_error": "Falha na verificação",
+    "state": {
+      "update": "Atualização disponível",
+      "current": "Atualizada",
+      "unknown": "Versão desconhecida",
+      "not_detected": "Não detectada",
+      "no_source": "Sem fonte de versões"
+    },
+    "details": "Detalhes por ferramenta",
+    "not_detected_title": "{tool} não foi detectada",
+    "not_detected_body": "Nenhum diretório de configuração desta ferramenta foi encontrado nos volumes montados.",
+    "version_title": "Versão",
+    "from": "fonte: {source}",
+    "version_unknown_title": "Versão instalada desconhecida",
+    "version_unknown_body": "O container não executa programas do host. Para informar as versões, rode ./scripts/host-probe.sh no host; o arquivo gerado é lido pelo GinHub.",
+    "version_unknown_windows": "No Windows, use scripts\\host-probe.ps1 no PowerShell.",
+    "update_how": "Como atualizar (comando oficial)",
+    "update_note": "O GinHub não atualiza ferramentas de IA. Execute o comando no seu terminal.",
+    "release_notes": "Notas da versão",
+    "official_docs": "Documentação oficial",
+    "dirs_title": "Diretórios de configuração",
+    "dir_ok": "Acessível",
+    "dir_missing": "Não encontrado",
+    "dir_readonly": "Somente leitura",
+    "dir_missing_hint": "Diretórios ausentes não foram montados no container ou ainda não existem no host.",
+    "dir_readonly_hint": "Sem permissão de escrita, o GinHub só consegue ler. Confira o volume e o UID do container.",
+    "whats_new": "Novidades",
+    "caps_title": "O que o GinHub consegue fazer",
+    "caps_intro": "Cada operação usa o mecanismo documentado pela ferramenta.",
+    "operation": "Operação",
+    "usage_title": "Como as integrações são usadas",
+    "watched": {
+      "one": "{count} caminho observado",
+      "other": "{count} caminhos observados",
+      "zero": "{count} caminhos observados"
+    }
+  },
+  "update": {
+    "title": {
+      "one": "Atualizar {count} instalação",
+      "other": "Atualizar {count} instalações",
+      "zero": "Atualizar {count} instalações"
+    },
+    "description": "Revise as mudanças. Um backup é feito antes, e a instalação anterior é restaurada se algo falhar.",
+    "from": "de",
+    "to": "para",
+    "pinned_change": "sai da versão fixada",
+    "include_pinned": "Incluir instalações fixadas",
+    "include_pinned_hint": "Instalações fixadas em tag ou commit só mudam se você marcar esta opção.",
+    "baseline_unknown": "Não há registro da versão instalada originalmente; alterações locais não podem ser identificadas com certeza.",
+    "breaking_title": "Possíveis mudanças incompatíveis",
+    "release_notes": "Notas da versão {tag}",
+    "commits": {
+      "one": "{count} commit",
+      "other": "{count} commits",
+      "zero": "{count} commits"
+    },
+    "files": {
+      "added": "Adicionados",
+      "modified": "Modificados",
+      "removed": "Removidos"
+    },
+    "no_file_changes": "Nenhum arquivo muda nesta instalação.",
+    "local_title": "Alterações locais",
+    "local": {
+      "modified": "Modificados por você",
+      "removed": "Apagados por você"
+    },
+    "conflicts_title": {
+      "one": "{count} arquivo alterado localmente e na origem",
+      "other": "{count} arquivos alterados localmente e na origem",
+      "zero": "{count} arquivos alterados localmente e na origem"
+    },
+    "conflicts_keep": "Suas versões destes arquivos serão mantidas.",
+    "conflicts_overwrite": "Suas alterações nestes arquivos serão substituídas. O backup guarda a versão atual.",
+    "policy_label": "Alterações locais",
+    "policy": {
+      "keep_local": "Manter minhas alterações",
+      "keep_local_hint": "Arquivos que você alterou não são substituídos.",
+      "overwrite": "Usar a versão da origem",
+      "overwrite_hint": "Tudo fica igual à origem. Suas alterações ficam só no backup."
+    },
+    "overwrite_warning_title": "Alterações locais serão substituídas",
+    "overwrite_warning": "Use o histórico para restaurar a versão atual, se precisar.",
+    "preserved": "Preservados",
+    "shared_title": "Pasta compartilhada entre ferramentas",
+    "confirm": "Atualizar",
+    "done": "Atualização concluída"
+  },
+  "updates": {
+    "title": "Atualizações",
+    "description": "Versões novas das suas Skills e Plugins, por instalação.",
+    "views": "Situação das atualizações",
+    "status": {
+      "available": "Atualização disponível",
+      "pinned_newer": "Fixada; há versão nova",
+      "error": "Falha na verificação",
+      "not_checkable": "Não verificável",
+      "up_to_date": "Atualizada",
+      "unknown": "Não verificada"
+    },
+    "check_now": "Verificar agora",
+    "check_started": "Verificação iniciada",
+    "check_started_body": "Os resultados aparecem aqui ao terminar.",
+    "check_failed": "Não foi possível iniciar a verificação",
+    "checking": "Verificando…",
+    "last_check": "Última verificação",
+    "never_checked": "Nunca verificado",
+    "next_check": "próxima",
+    "auto_check_off": "verificação automática desligada",
+    "update_all": {
+      "one": "Atualizar {count}",
+      "other": "Atualizar todas ({count})",
+      "zero": "Atualizar todas ({count})"
+    },
+    "update_filtered": {
+      "one": "Atualizar {count} filtrada",
+      "other": "Atualizar {count} filtradas",
+      "zero": "Atualizar {count} filtradas"
+    },
+    "collect_failed": "Não foi possível listar as instalações",
+    "installation": "Instalação",
+    "current": "Instalada",
+    "available": "Disponível",
+    "reason": "Motivo",
+    "checked": "Verificada",
+    "changes": "Alterações",
+    "see_changes": "Ver alterações",
+    "possible_breaking": "possível quebra",
+    "update": "Atualizar",
+    "changes_for": "Alterações em {name}",
+    "repository": "Repositório",
+    "to_version": "Atualizar para {version}",
+    "pinned_hint": "Estas instalações estão fixadas em uma tag ou commit. Existem versões mais novas, mas elas só mudam se você pedir.",
+    "not_checkable_hint": "Sem repositório de origem conhecido, não é possível verificar versões novas.",
+    "none": "Tudo atualizado",
+    "none_body": "Nenhuma atualização disponível.",
+    "none_body_checked": "Nenhuma atualização disponível. Última verificação {when}.",
+    "empty_status": "Nenhuma instalação nesta situação",
+    "tools_title": {
+      "one": "{count} ferramenta de IA tem atualização",
+      "other": "{count} ferramentas de IA têm atualização",
+      "zero": "{count} ferramentas de IA têm atualização"
+    },
+    "tools_link": "Ver ferramentas",
+    "no_summary": "Resumo das alterações indisponível.",
+    "breaking_title": "Possíveis mudanças incompatíveis",
+    "release": "Versão",
+    "open_release": "Abrir release",
+    "commits": {
+      "one": "{count} commit",
+      "other": "{count} commits",
+      "zero": "{count} commits"
+    },
+    "more_commits": {
+      "one": "… e mais {count} commit",
+      "other": "… e mais {count} commits",
+      "zero": "… e mais {count} commits"
+    },
+    "changelog": "Changelog",
+    "changed_files": {
+      "one": "{count} arquivo alterado",
+      "other": "{count} arquivos alterados",
+      "zero": "{count} arquivos alterados"
+    },
+    "compare": "Comparar no repositório"
+  }
+}
