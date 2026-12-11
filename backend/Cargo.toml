@@ -20,11 +20,11 @@ path = "src/main.rs"
 tokio = { version = "1", features = ["full"] }
 axum = { version = "0.8", features = ["macros"] }
 tower = { version = "0.5", features = ["util"] }
-tower-http = { version = "0.6", features = ["fs", "trace", "compression-gzip", "set-header", "limit"] }
+tower-http = { version = "0.7", features = ["fs", "trace", "compression-gzip", "set-header", "limit"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 serde_yaml = "0.9"
-sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "sqlite", "migrate", "macros", "chrono", "json"] }
+sqlx = { version = "0.9", default-features = false, features = ["runtime-tokio", "sqlite", "migrate", "macros", "chrono", "json"] }
 chrono = { version = "0.4", features = ["serde"] }
 uuid = { version = "1", features = ["v4", "v7", "serde"] }
 thiserror = "2"
@@ -32,16 +32,16 @@ anyhow = "1"
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "gzip"] }
-toml_edit = "0.22"
+toml_edit = "0.25"
 semver = "1"
-sha2 = "0.10"
+sha2 = "0.11"
 hex = "0.4"
 walkdir = "2"
-notify = "8"
-p256 = { version = "0.13", features = ["ecdh", "ecdsa", "pkcs8", "pem"] }
-hkdf = "0.12"
-aes-gcm = "0.10"
-base64 = "0.22"
+notify = "9"
+p256 = { version = "0.14", features = ["ecdh", "ecdsa", "pkcs8", "pem"] }
+hkdf = "0.13"
+aes-gcm = "0.11"
+base64 = "0.23"
 rand_core = { version = "0.6", features = ["getrandom"] }
 futures = "0.3"
 tokio-stream = { version = "0.1", features = ["sync"] }
