@@ -1,0 +1,29 @@
+//! GinHub — local hub for AI Skills & Plugins.
+
+pub mod activation;
+pub mod adapters;
+pub mod analysis;
+pub mod api;
+pub mod background_worker;
+pub mod compatibility;
+pub mod config;
+pub mod core;
+pub mod database;
+pub mod documentation;
+pub mod error;
+pub mod events;
+pub mod filesystem;
+pub mod installation;
+pub mod inventory;
+pub mod notification_delivery;
+pub mod notifications;
+pub mod operations;
+pub mod plans;
+pub mod projects;
+pub mod scheduler;
+pub mod settings;
+pub mod sources;
+pub mod state;
+pub mod tool_updates;
+pub mod uninstallation;
+pub mod update_manager;
