@@ -202,8 +202,10 @@ scripts/install-host-agent.sh              # Linux (systemd --user) e macOS (lau
 scripts/install-host-agent.sh --uninstall
 ```
 
-O script usa `backend/target/release/ginhub` se você o compilou; senão (Linux), o binário de dentro da imagem
-`ginhub:local`. No macOS, compile antes com `cd backend && cargo build --release`. Ele se recusa a rodar como root.
+Rode depois de `docker compose up -d --build`: no Linux, o script pega o binário da imagem `ginhub:local`, para o
+agente ficar na mesma versão do container; senão, usa `backend/target/release/ginhub` (no macOS, compile antes com
+`cd backend && cargo build --release`). Binários de versões do GinHub sem o agente são ignorados. Ele se recusa a
+rodar como root.
 
 O que o agente faz, e nada além disso:
 

@@ -14,9 +14,10 @@
 #   scripts/install-host-agent.sh [--binary FILE] [--data-dir DIR]
 #   scripts/install-host-agent.sh --uninstall
 #
-#   --binary FILE   GinHub binary to use. Default: backend/target/release/ginhub
-#                   if you built it, otherwise (Linux) the one inside the
-#                   ginhub:local Docker image.
+#   --binary FILE   GinHub binary to use. Default: the one inside the
+#                   ginhub:local Docker image (Linux), otherwise
+#                   backend/target/release/ginhub. Binaries from GinHub
+#                   versions without the host agent are skipped.
 #   --data-dir DIR  GinHub data folder. Default: GINHUB_DATA_PATH from .env,
 #                   or ./data.
 #   --uninstall     Stop the agent and remove the service and its binary.
@@ -91,25 +92,63 @@ data_dir="$(cd "$data_dir" && pwd)"
 # ---------- Binary ----------
 mkdir -p "$install_dir"
 tmp="$install_dir/.ginhub.new"
-if [ -n "$binary" ]; then
-  [ -x "$binary" ] || die "$binary is not an executable file"
-  cp "$binary" "$tmp"
-elif [ -x "$root/backend/target/release/ginhub" ]; then
-  cp "$root/backend/target/release/ginhub" "$tmp"
-elif [ "$os" = Linux ] && command -v docker >/dev/null 2>&1 && docker image inspect ginhub:local >/dev/null 2>&1; then
-  cid="$(docker create ginhub:local)"
-  trap 'docker rm -f "$cid" >/dev/null 2>&1 || true' EXIT
-  docker cp "$cid:/usr/local/bin/ginhub" "$tmp" >/dev/null
-  docker rm -f "$cid" >/dev/null
-  trap - EXIT
-else
-  die "no GinHub binary found. Build one with: (cd backend && cargo build --release), or pass --binary FILE"
-fi
-chmod 755 "$tmp"
-"$tmp" host-agent --help >/dev/null 2>&1 || {
-  rm -f "$tmp"
-  die "the GinHub binary cannot run on this computer (on macOS build it with cargo; the Docker image has a Linux binary)"
+scratch="$(mktemp -d)"
+cleanup() { rm -rf "$scratch"; rm -f "$tmp"; }
+trap cleanup EXIT
+
+# Prints why FILE cannot be the agent, or nothing if it can. The check runs
+# in an empty folder, with a throw-away data folder and an unusable port, so
+# an older GinHub binary (which would start a server instead) touches nothing.
+agent_problem() {
+  local out
+  out="$(cd "$scratch" && env -i PATH=/usr/bin:/bin HOME="$scratch" GINHUB_DATA_DIR="$scratch/data" \
+    GINHUB_BIND=127.0.0.1:9 GINHUB_WORKER=false GINHUB_WATCH=false \
+    timeout 15 "$1" host-agent --help 2>&1)" || true
+  case "$out" in
+    *"usage: ginhub host-agent"*) ;;
+    *"failed to run command"* | *"cannot execute"* | *"Exec format error"*) echo "it cannot run on this computer" ;;
+    *) echo "it is not a GinHub binary with the host agent (an older GinHub version?)" ;;
+  esac
 }
+
+# Candidates, in order: --binary, the image Docker Compose runs (so the agent
+# matches the container), a local release build.
+candidates=()
+if [ -n "$binary" ]; then
+  [ -f "$binary" ] && [ -x "$binary" ] || die "$binary is not an executable file"
+  binary="$(cd "$(dirname "$binary")" && pwd)/$(basename "$binary")"
+  candidates+=("$binary")
+else
+  if [ "$os" = Linux ] && command -v docker >/dev/null 2>&1 && docker image inspect ginhub:local >/dev/null 2>&1; then
+    cid="$(docker create ginhub:local)"
+    if docker cp "$cid:/usr/local/bin/ginhub" "$scratch/ginhub-image" >/dev/null 2>&1; then
+      candidates+=("$scratch/ginhub-image")
+    fi
+    docker rm -f "$cid" >/dev/null 2>&1 || true
+  fi
+  [ -x "$root/backend/target/release/ginhub" ] && candidates+=("$root/backend/target/release/ginhub")
+fi
+
+chosen=""
+for c in "${candidates[@]}"; do
+  problem="$(agent_problem "$c")"
+  if [ -z "$problem" ]; then
+    chosen="$c"
+    break
+  fi
+  case "$c" in
+    "$scratch/ginhub-image") say "Skipping the ginhub:local image: $problem." ;;
+    *) say "Skipping $c: $problem." ;;
+  esac
+done
+if [ -z "$chosen" ]; then
+  if [ "$os" = Linux ]; then
+    die "no usable GinHub binary. Rebuild the image with: docker compose up -d --build (then run this again), or build one with: (cd backend && cargo build --release)"
+  fi
+  die "no usable GinHub binary. Build one with: (cd backend && cargo build --release), then run this again"
+fi
+cp "$chosen" "$tmp"
+chmod 755 "$tmp"
 mv -f "$tmp" "$target"
 
 # The agent looks for the tools in this PATH, plus the usual install folders.
