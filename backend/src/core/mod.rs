@@ -178,6 +178,7 @@ string_enum!(
         Enable => "enable",
         Disable => "disable",
         Rollback => "rollback",
+        ToolUpdate => "tool_update",
     }
 );
 

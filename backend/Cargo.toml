@@ -50,6 +50,9 @@ tempfile = "3"
 url = "2"
 flate2 = "1"
 
+[target.'cfg(unix)'.dependencies]
+libc = "0.2"
+
 [dev-dependencies]
 http-body-util = "0.1"
 

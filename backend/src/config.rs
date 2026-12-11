@@ -43,6 +43,16 @@ pub struct Config {
     /// Accepts http:// and loopback push endpoints. Tests only; never read
     /// from the environment.
     pub push_allow_insecure: bool,
+    /// Whether GinHub may run official tool commands after confirmation
+    /// (`GINHUB_HOST_COMMANDS`, default on).
+    pub host_commands: bool,
+    /// True when running in a container, where host programs can only be
+    /// reached through the host agent.
+    pub in_container: bool,
+    /// Directories searched for tool programs when running on the host
+    /// (`GINHUB_HOST_PATH`); `None` uses `PATH` plus the usual install
+    /// folders under `home`.
+    pub host_path: Option<Vec<PathBuf>>,
 }
 
 fn env(name: &str) -> Option<String> {
@@ -96,6 +106,11 @@ impl Config {
             watch_enabled: env_bool("GINHUB_WATCH", true),
             push_allow_any_host: env_bool("GINHUB_PUSH_ALLOW_ANY_HOST", false),
             push_allow_insecure: false,
+            host_commands: env_bool("GINHUB_HOST_COMMANDS", true),
+            in_container: env_bool("GINHUB_IN_CONTAINER", false)
+                || Path::new("/.dockerenv").exists()
+                || Path::new("/run/.containerenv").exists(),
+            host_path: env("GINHUB_HOST_PATH").map(|v| split_paths(Some(v))),
         })
     }
 
@@ -118,6 +133,9 @@ impl Config {
             watch_enabled: false,
             push_allow_any_host: true,
             push_allow_insecure: true,
+            host_commands: false,
+            in_container: false,
+            host_path: None,
         }
     }
 
@@ -143,6 +161,11 @@ impl Config {
 
     pub fn host_probe_path(&self) -> PathBuf {
         self.data_dir.join("host-probe.json")
+    }
+
+    /// Folder shared with the host agent (requests, responses, heartbeat).
+    pub fn host_agent_dir(&self) -> PathBuf {
+        self.data_dir.join("host-agent")
     }
 
     /// Per-tool directories under the home directory that GinHub may modify.

@@ -39,6 +39,57 @@ impl HostProbe {
     }
 }
 
+/// Runs `--version` of each tool found in `dirs` and reads Antigravity's
+/// `product.json`, like `scripts/host-probe.sh`. Used on the host only (by
+/// GinHub running outside a container, or by the host agent).
+pub async fn collect(home: &Path, dirs: &[std::path::PathBuf]) -> HostProbe {
+    let mut tools = BTreeMap::new();
+    let path_env = std::env::join_paths(dirs).ok();
+    for key in ["claude", "codex", "opencode", "agy"] {
+        let Some(bin) = crate::host_commands::find_program(key, dirs) else { continue };
+        let mut cmd = tokio::process::Command::new(&bin);
+        cmd.arg("--version").stdin(std::process::Stdio::null()).stderr(std::process::Stdio::null()).kill_on_drop(true);
+        if let Some(p) = &path_env {
+            cmd.env("PATH", p);
+        }
+        let Ok(Ok(out)) = tokio::time::timeout(std::time::Duration::from_secs(15), cmd.output()).await else { continue };
+        let text = String::from_utf8_lossy(&out.stdout);
+        if let Some(first) = text.lines().map(str::trim).find(|l| !l.is_empty()) {
+            tools.insert(key.to_string(), ProbeEntry { raw: Some(first.to_string()), path: Some(bin.display().to_string()) });
+        }
+    }
+    // `antigravity --version` prints its VS Code base version; the IDE
+    // version is `ideVersion` in product.json.
+    let products = [
+        std::path::PathBuf::from("/usr/share/antigravity/resources/app/product.json"),
+        std::path::PathBuf::from("/opt/antigravity/resources/app/product.json"),
+        std::path::PathBuf::from("/Applications/Antigravity.app/Contents/Resources/app/product.json"),
+        home.join("Applications/Antigravity.app/Contents/Resources/app/product.json"),
+    ];
+    for product in products {
+        let Ok(text) = std::fs::read_to_string(&product) else { continue };
+        let Ok(json) = serde_json::from_str::<serde_json::Value>(&text) else { continue };
+        if let Some(v) = json.get("ideVersion").and_then(|v| v.as_str()) {
+            tools.insert(
+                "antigravity".into(),
+                ProbeEntry { raw: Some(format!("ideVersion {v}")), path: Some(product.display().to_string()) },
+            );
+            break;
+        }
+    }
+    HostProbe { generated_at: Some(Utc::now()), tools }
+}
+
+/// Writes the probe atomically.
+pub fn write(path: &Path, probe: &HostProbe) -> std::io::Result<()> {
+    if let Some(dir) = path.parent() {
+        std::fs::create_dir_all(dir)?;
+    }
+    let tmp = path.with_extension("json.tmp");
+    std::fs::write(&tmp, serde_json::to_vec_pretty(probe)?)?;
+    std::fs::rename(tmp, path)
+}
+
 /// Extracts the first `x.y.z[-pre]` token from a version string.
 pub fn extract_version(raw: &str) -> Option<String> {
     let re = regex::Regex::new(r"\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.\-]+)?").expect("static regex");
