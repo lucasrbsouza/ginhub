@@ -1,8 +1,8 @@
 <script lang="ts">
   import { Undo2, History as HistoryIcon, SearchX, Search, Info } from '@lucide/svelte';
   import { api } from '../lib/api/client';
-  import type { Backup, Operation, Paged } from '../lib/api/types';
-  import { TOOL_IDS } from '../lib/api/types';
+  import type { Backup, CommandRunDetails, Operation, Paged } from '../lib/api/types';
+  import { OPERATION_KINDS, TOOL_IDS } from '../lib/api/types';
   import PageHeader from '../layouts/PageHeader.svelte';
   import Tabs from '../lib/ds/Tabs.svelte';
   import Button from '../lib/ds/Button.svelte';
@@ -13,6 +13,7 @@
   import EmptyState from '../lib/ds/EmptyState.svelte';
   import Modal from '../lib/ds/Modal.svelte';
   import Badge from '../lib/ds/Badge.svelte';
+  import CommandOutput from '../lib/components/CommandOutput.svelte';
   import CodeBlock from '../lib/ds/CodeBlock.svelte';
   import FilterBar, { type FilterDef } from '../lib/components/FilterBar.svelte';
   import OperationRow from '../lib/components/OperationRow.svelte';
@@ -65,7 +66,7 @@
     {
       key: 'kind',
       label: t('filters.operation'),
-      options: ['install', 'update', 'remove', 'enable', 'disable', 'rollback'].map((k) => ({
+      options: OPERATION_KINDS.map((k) => ({
         value: k,
         label: t(`operations.kinds.${k}`),
       })),
@@ -255,6 +256,10 @@
         {:else}{t('history.not_restorable')}{/if}
       </dd>
     </dl>
+    {#if d.details && ('output' in d.details || 'approval' in d.details)}
+      <h3 class="sub-h">{t('runner.output')}</h3>
+      <CommandOutput details={d.details as CommandRunDetails} />
+    {/if}
     {#if d.details}
       <h3 class="sub-h">{t('history.technical')}</h3>
       <CodeBlock code={detailsJson(d)} maxHeight="420px" />

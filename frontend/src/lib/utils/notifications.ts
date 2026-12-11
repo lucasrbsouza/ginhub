@@ -1,8 +1,8 @@
 import type { Notification, ToolId } from '../api/types';
 import { i18n } from '../i18n/index.svelte';
-import { TOOL_IDS } from '../api/types';
+import { OPERATION_KINDS, TOOL_IDS } from '../api/types';
 
-const OP_KINDS = ['install', 'update', 'remove', 'enable', 'disable', 'rollback'];
+const OP_KINDS: string[] = OPERATION_KINDS;
 
 /** Parameters prepared for display: tool ids become names, operation kinds
  * are translated, versions shortened. */

@@ -116,7 +116,6 @@
     "The operation has not finished.": "A operação ainda não terminou.",
     "Restoring backup": "Restaurando backup",
     "Previous state restored.": "Estado anterior restaurado.",
-    "Claude Code manages marketplace plugins; update them with its CLI.": "O Claude Code gerencia plugins de marketplace; atualize-os pela CLI dele.",
     "Codex has no documented plugin update command; reinstalling fetches the marketplace's current version.": "O Codex não documenta um comando de atualização de plugins; reinstalar baixa a versão atual do marketplace.",
     "No update is available (check for updates first).": "Nenhuma atualização disponível (verifique atualizações antes).",
     "Pinned to a specific version; turn on \"Include pinned installations\" to move it.": "Fixada em uma versão específica; ative \"Incluir instalações fixadas\" para mudá-la.",
@@ -132,7 +131,20 @@
     "The installed commit is not available from the origin; the comparison used folder hashes only.": "O commit instalado não está disponível na origem; a comparação usou só os hashes das pastas.",
     "Bundled with or synchronized by the tool, which updates it itself.": "Embutida ou sincronizada pela ferramenta, que a atualiza sozinha.",
     "No known origin repository.": "Nenhum repositório de origem conhecido.",
-    "Interrupted by a restart": "Interrompida por uma reinicialização"
+    "Interrupted by a restart": "Interrompida por uma reinicialização",
+    "Claude Code manages marketplace plugins; they are updated with its CLI.": "O Claude Code gerencia plugins de marketplace; eles são atualizados pela CLI dele.",
+    "Running the tool's update command": "Executando o comando de atualização da ferramenta",
+    "Checking the installed version": "Conferindo a versão instalada",
+    "Updated by the tool's CLI. Restart the tool to load the new version.": "Atualizado pela CLI da ferramenta. Reinicie a ferramenta para carregar a nova versão.",
+    "The marketplace declares a command that must be approved before this update runs.": "O marketplace declara um comando que precisa ser aprovado antes desta atualização.",
+    "The Antigravity IDE is installed as a system package or app; it is updated by the system package manager or by its own updater, which need administrator rights.": "O Antigravity IDE é instalado como pacote do sistema ou aplicativo; ele é atualizado pelo gerenciador de pacotes do sistema ou pelo próprio atualizador, que exigem permissão de administrador.",
+    "The command finished; the installed version could not be read.": "O comando terminou; não foi possível ler a versão instalada.",
+    "the host agent is not running": "o agente do host não está em execução",
+    "the host agent did not answer in time": "o agente do host não respondeu a tempo",
+    "the host agent stopped while running this command": "o agente do host parou enquanto executava este comando",
+    "the request expired before the agent could run it": "o pedido expirou antes que o agente pudesse executá-lo",
+    "Nothing changed: Claude Code says this is the newest version its marketplace offers. The marketplace decides which version Claude Code installs.": "Nada mudou: o Claude Code diz que esta é a versão mais nova que o marketplace dele oferece. É o marketplace que decide qual versão o Claude Code instala.",
+    "The marketplace does not name the commit it offers.": "O marketplace não informa o commit que oferece."
   },
   "patterns": [
     [
@@ -212,6 +224,22 @@
     ["Installed\\ and\\ active\\ in\\ (.+?)", "Instalado e ativo no $1"],
     ["GitHub\\ releases\\ \\((.+?)\\)", "Releases do GitHub ($1)"],
     ["OSV\\ returned\\ HTTP\\ (.+?)", "O OSV respondeu HTTP $1"],
-    ["User\\ test:\\ (.+?)", "Teste do usuário: $1"]
+    ["User\\ test:\\ (.+?)", "Teste do usuário: $1"],
+    ["Updated to (.+?)\\.", "Atualizado para $1."],
+    ["The command finished; the installed version is (.+?)\\.", "O comando terminou; a versão instalada é $1."],
+    ["the command exited with code (.+)", "o comando terminou com o código $1"],
+    ["host agent: (.+)", "agente do host: $1"],
+    [
+      "The command reported no error, but the installed version is still (.+?)\\. Its output says what happened\\.",
+      "O comando não informou erro, mas a versão instalada continua $1. A saída do comando mostra o que aconteceu."
+    ],
+    [
+      "Nothing changed: Claude Code says (.+?) is the newest version its marketplace offers\\. The marketplace decides which version Claude Code installs\\.",
+      "Nada mudou: o Claude Code diz que $1 é a versão mais nova que o marketplace dele oferece. É o marketplace que decide qual versão o Claude Code instala."
+    ],
+    [
+      "The commit the marketplace offers \\((.+?)\\) is not in the repository\\.",
+      "O commit que o marketplace oferece ($1) não está no repositório."
+    ]
   ]
 }

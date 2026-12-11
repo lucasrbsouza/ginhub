@@ -3,6 +3,8 @@
 //! `ginhub` starts the HTTP server and the background worker.
 //! `ginhub healthcheck` probes `/api/health` (used by the Docker HEALTHCHECK,
 //! so the image needs no curl).
+//! `ginhub host-agent --data-dir <dir>` runs the host agent, which lets a
+//! GinHub container run official tool commands on the host.
 
 use std::time::Duration;
 
@@ -60,12 +62,47 @@ async fn shutdown_signal() {
     tracing::info!("shutdown requested");
 }
 
+const AGENT_USAGE: &str = "usage: ginhub host-agent --data-dir <GinHub data folder> [--home <home folder>]";
+
+async fn host_agent(args: &[String]) -> anyhow::Result<()> {
+    let mut data_dir = None;
+    let mut home = std::env::var_os("HOME").map(std::path::PathBuf::from);
+    let mut it = args.iter();
+    while let Some(arg) = it.next() {
+        match arg.as_str() {
+            "--data-dir" => data_dir = it.next().map(std::path::PathBuf::from),
+            "--home" => home = it.next().map(std::path::PathBuf::from),
+            "-h" | "--help" => {
+                println!("{AGENT_USAGE}");
+                return Ok(());
+            }
+            other => anyhow::bail!("unknown argument {other:?}\n{AGENT_USAGE}"),
+        }
+    }
+    let data_dir = data_dir.ok_or_else(|| anyhow::anyhow!("{AGENT_USAGE}"))?;
+    let home = home.ok_or_else(|| anyhow::anyhow!("HOME is not set; pass --home"))?;
+    if !data_dir.join("ginhub.db").exists() {
+        anyhow::bail!("{} is not a GinHub data folder (no ginhub.db); start GinHub once first", data_dir.display());
+    }
+    let dirs = ginhub::host_commands::search_path(&home, None);
+    let opts = ginhub::host_commands::agent::AgentOptions { data_dir, home, dirs };
+    ginhub::host_commands::agent::serve(opts, shutdown_signal()).await
+}
+
 #[tokio::main]
 async fn main() {
-    if std::env::args().nth(1).as_deref() == Some("healthcheck") {
+    let args: Vec<String> = std::env::args().collect();
+    if args.get(1).map(String::as_str) == Some("healthcheck") {
         std::process::exit(healthcheck().await);
     }
     init_tracing();
+    if args.get(1).map(String::as_str) == Some("host-agent") {
+        if let Err(e) = host_agent(&args[2..]).await {
+            tracing::error!(error = %format!("{e:#}"), "host agent failed");
+            std::process::exit(1);
+        }
+        return;
+    }
     if let Err(e) = run().await {
         tracing::error!(error = %format!("{e:#}"), "fatal error");
         std::process::exit(1);

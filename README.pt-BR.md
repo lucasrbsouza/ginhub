@@ -69,8 +69,10 @@ repositórios Git, e para entregar notificações ao serviço de push do seu nav
   repositório, encontra Skills e Plugins, mostra a matriz de compatibilidade, permite escolher ferramentas, escopo e
   projeto, mostra exatamente quais arquivos serão gravados e pede confirmação.
 - Instalações são cópias controladas de arquivos. Scripts, hooks e comandos dos repositórios **nunca** são
-  executados. Quando a ferramenta exige o próprio CLI (por exemplo, plugins de marketplace do Claude Code), o GinHub
-  mostra o comando oficial e explica o motivo em vez de executá-lo.
+  executados. Quando a ferramenta exige o próprio CLI, o GinHub mostra o comando oficial e explica o motivo. A
+  atualização de plugins de marketplace do Claude Code (`claude plugin update`) é executada pelo próprio GinHub depois
+  da sua confirmação, quando ele pode executar comandos no seu computador
+  ([comandos oficiais](#comandos-oficiais-das-ferramentas-agente-do-host)).
 - Ativação e desativação pelo mecanismo documentado de cada ferramenta (`skillOverrides` no Claude Code,
   `[[skills.config]]` e `[plugins.*]` no Codex). Quando a ferramenta não tem esse mecanismo, o GinHub informa.
 - Remoção de uma ferramenta, de um projeto ou de todas as ferramentas de uma vez, em lote.
@@ -88,8 +90,12 @@ repositórios Git, e para entregar notificações ao serviço de push do seu nav
 - Antes de atualizar, o GinHub compara seus arquivos com a versão que instalou e mostra arquivos adicionados,
   removidos ou alterados na origem e localmente. Você escolhe se a origem prevalece (suas edições ficam no backup) ou
   se as edições locais são mantidas. Arquivos que você criou são sempre preservados.
-- Detecta novas versões das próprias ferramentas de IA (registro npm, repositório RPM do Antigravity) e leva às
-  instruções oficiais de atualização. O GinHub nunca atualiza as ferramentas.
+- Detecta novas versões das próprias ferramentas de IA (registro npm, repositório RPM do Antigravity) e atualiza o
+  Claude Code, o Codex e o OpenCode com o comando oficial de cada um (`claude update`, `codex update`,
+  `opencode upgrade <versão>`) depois da sua confirmação. O comando, a saída e a versão lida em seguida ficam no
+  histórico; uma atualização que deixa a versão igual aparece como falha. O
+  Antigravity é instalado como pacote do sistema, que exige permissão de administrador, então o GinHub só mostra as
+  instruções. Nada é atualizado automaticamente.
 
 **Monitoramento e notificações**
 
@@ -134,6 +140,9 @@ São capturas reais do GinHub rodando sobre uma pasta pessoal de exemplo criada 
                               │ bind mounts nos mesmos caminhos absolutos
                 ~/.claude  ~/.codex  ~/.agents  ~/.config/opencode  ~/.gemini
                           + as pastas de projetos que você autorizar
+
+ agente do host (opcional, no seu computador) ◀── data/host-agent/ ──▶ GinHub
+   executa só: claude update · codex update · opencode upgrade · claude plugin update
 ```
 
 - **Backend**: Rust, Axum e Tokio, SQLite com migrações versionadas (sqlx), logs estruturados (tracing).
@@ -183,18 +192,47 @@ docker compose down                  # parar (os dados ficam em ./data)
 docker compose up -d --build         # atualizar depois de um git pull
 ```
 
-### Versões das ferramentas (opcional)
+### Comandos oficiais das ferramentas (agente do host)
 
-O container não consegue executar programas instalados na sua máquina, então não roda `claude --version`. O GinHub lê
-versões de arquivos quando possível (pasta de versões do Claude Code, `product.json` do Antigravity). Para as demais,
-rode o probe do host, que grava a saída de `--version` de cada CLI em `data/host-probe.json` e nada mais:
+Um container não consegue iniciar programas instalados no seu computador, então, no Docker, o GinHub não roda
+`claude update` nem `codex --version` sozinho. O **agente do host** é a peça opcional que faz isso. Ele é o mesmo
+binário do GinHub, iniciado como serviço do seu usuário:
+
+```bash
+scripts/install-host-agent.sh              # Linux (systemd --user) e macOS (launchd)
+scripts/install-host-agent.sh --uninstall
+```
+
+Rode depois de `docker compose up -d --build`: no Linux, o script pega o binário da imagem `ginhub:local`, para o
+agente ficar na mesma versão do container; senão, usa `backend/target/release/ginhub` (no macOS, compile antes com
+`cd backend && cargo build --release`). Binários de versões do GinHub sem o agente são ignorados. Ele se recusa a
+rodar como root.
+
+O que o agente faz, e nada além disso:
+
+- Executa, com o seu usuário, só estes comandos, com argumentos validados e sem shell: `claude update`,
+  `codex update`, `opencode upgrade <versão>` e `claude plugin update <plugin@marketplace> --scope <escopo> --json`. Cada
+  execução é algo que você confirmou no GinHub; a saída fica no histórico.
+- Grava o `--version` de cada CLI em `data/host-probe.json` ao iniciar, a cada 5 minutos e depois de uma atualização,
+  para manter atualizadas as versões que o GinHub mostra.
+- Conversa com o GinHub só por arquivos em `data/host-agent/` (pasta com modo 0700, arquivos do seu usuário). Não abre
+  nenhuma porta de rede.
+
+*Configurações → Comandos oficiais* mostra se o agente está conectado. Sem ele, o GinHub continua mostrando os comandos
+para você executar. Quando o GinHub roda direto no seu computador (fora do Docker), ele mesmo executa esses comandos e
+não precisa do agente. Use `GINHUB_HOST_COMMANDS=false` para apenas mostrar os comandos.
+
+Se o marketplace de um plugin do Claude Code declarar um comando próprio para a atualização, o Claude Code só continua
+depois que uma pessoa aprovar exatamente aquele comando. O GinHub mostra o comando e só refaz a atualização com
+`--accept-command <sha256>` se você aprovar; ele nunca usa `--yes`.
+
+Sem o agente, as versões das ferramentas ainda podem ser gravadas pelo probe do host (ele grava
+`data/host-probe.json` e nada mais):
 
 ```bash
 scripts/host-probe.sh          # Linux/macOS
 scripts/host-probe.ps1         # Windows PowerShell
 ```
-
-Rode de novo depois de atualizar uma ferramenta, ou agende (por exemplo `0 * * * * /caminho/ginhub/scripts/host-probe.sh`).
 
 ## Usando o GinHub
 
@@ -210,7 +248,13 @@ exemplo) exigem uma confirmação explícita do risco.
 **Atualizar.** *Atualizações* lista cada instalação com versão mais nova, os commits ou release notes entre as
 versões e o que muda. Use o botão da linha, selecione várias linhas ou *Atualizar todas*. Uma instalação fixada
 aparece em aba própria e só é movida quando você a inclui explicitamente. Resultados, falhas e itens não executados
-aparecem por instalação, e toda atualização pode ser desfeita em *Histórico*.
+aparecem por instalação, e toda atualização pode ser desfeita em *Histórico*. Atualizações feitas pelo CLI da própria
+ferramenta (plugins de marketplace do Claude Code) não têm backup do GinHub; a ferramenta guarda a versão anterior no
+próprio cache.
+
+**Atualizar ferramentas de IA.** *Ferramentas* → *Atualizar Claude Code* (ou Codex, OpenCode) mostra o comando exato,
+executa depois da sua confirmação e lê de novo a versão instalada. No Docker, isso precisa do
+[agente do host](#comandos-oficiais-das-ferramentas-agente-do-host).
 
 **Ativar, desativar, remover.** Pela página da integração ou pela barra de ações em lote do inventário. A confirmação
 lista ferramenta, escopo, projeto, arquivos e chaves de configuração envolvidas. Quando a ferramenta não tem mecanismo
@@ -313,6 +357,8 @@ O GinHub altera arquivos de outras ferramentas, por isso é conservador de prop�
   formato e gravados de forma atômica.
 - A API aceita só nomes de host permitidos, exige um cabeçalho próprio e mesma origem em alterações (CSRF) e um token
   de acesso opcional. O container roda com o seu usuário, sem capabilities, com imagem somente leitura.
+- Comandos oficiais das ferramentas só rodam depois de confirmados, de uma lista fixa, com argumentos validados e sem
+  shell. O agente do host opcional não aceita nada além disso, nunca roda como root e não abre porta de rede.
 
 Detalhes e como relatar uma vulnerabilidade: [SECURITY.md](SECURITY.md).
 
@@ -340,19 +386,22 @@ Veja [CONTRIBUTING.md](CONTRIBUTING.md).
 Versão 0.1.0. Tudo o que está em *Funcionalidades* está implementado e coberto por testes automatizados ou pela
 validação descrita acima. Limitações conhecidas:
 
-- Dentro do Docker, as versões das ferramentas que não guardam arquivo de versão dependem do probe do host.
+- Dentro do Docker, atualizar ferramentas e ler versões das que não guardam arquivo de versão exigem o agente do host
+  (ou o probe do host, só para versões).
 - Caminhos nativos do Windows não são suportados (use o WSL 2).
 - Skills do OpenCode e do Antigravity não podem ser ativadas ou desativadas automaticamente: nenhuma das duas
   ferramentas documenta um mecanismo estável (veja [docs/ADAPTERS.md](docs/ADAPTERS.md)).
 - Plugins de marketplace do Claude Code e do Codex são instalados e removidos pelo CLI da própria ferramenta; o GinHub
-  mostra os comandos.
+  mostra os comandos. Plugins de marketplace do Codex não têm comando de atualização documentado, então a atualização
+  deles também aparece como comandos.
+- O Antigravity é atualizado pelo gerenciador de pacotes do sistema ou pelo próprio atualizador (permissão de
+  administrador); o GinHub só mostra como.
 
 Roadmap:
 
 - Imagens pré-compiladas multi-arquitetura e releases assinadas.
 - Suporte nativo ao Windows.
 - Mais ferramentas (Gemini CLI, Cursor, Windsurf) por novos adaptadores.
-- Execução opcional, explicitamente autorizada, dos comandos de atualização das ferramentas por um auxiliar no host.
 - Importação e exportação do inventário.
 
 ## Como contribuir

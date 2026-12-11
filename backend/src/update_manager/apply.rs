@@ -14,6 +14,7 @@ use crate::core::time::now_str;
 use crate::core::{Kind, Mechanism, OperationKind, OperationStatus, Origin, Scope, ToolId, UpdateStatus};
 use crate::error::{AppError, AppResult};
 use crate::filesystem;
+use crate::host_commands::{self, ClaudePluginResult, HostCommand};
 use crate::installation::verify_package;
 use crate::inventory::{self, FileDiff, stored};
 use crate::operations::{self, NewOperation, backups};
@@ -49,6 +50,13 @@ pub struct UpdateUnit {
     pub mechanism: Mechanism,
     pub commands: Vec<String>,
     pub reason: Option<String>,
+    /// For command units: GinHub can run the command itself (after confirmation).
+    pub runnable: bool,
+    /// `direct` or `host_agent` when `runnable`.
+    pub run_via: Option<&'static str>,
+    /// Why a command unit cannot be run by GinHub (`disabled`,
+    /// `agent_not_installed`, `agent_not_running`).
+    pub runner_reason: Option<&'static str>,
     pub blocked: Option<String>,
     /// Changes the update brings, relative to the current files.
     pub changes: FileDiff,
@@ -71,6 +79,8 @@ pub struct UpdateUnit {
     subpath: Option<String>,
     #[serde(skip)]
     ref_kind: String,
+    #[serde(skip)]
+    run_command: Option<HostCommand>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -87,22 +97,35 @@ fn short(c: &str) -> String {
     c.chars().take(12).collect()
 }
 
-fn commands_for(inst: &stored::StoredInstallation) -> Option<(Vec<String>, String)> {
+/// Commands for installations owned by a tool's CLI, and the command GinHub
+/// can run itself when there is a single documented one.
+fn commands_for(inst: &stored::StoredInstallation, accept: Option<&String>) -> Option<(Vec<String>, String, Option<HostCommand>)> {
     match (inst.tool, inst.origin) {
         (ToolId::ClaudeCode, Origin::Marketplace) => {
             let key = inst.tool_key.clone().unwrap_or_else(|| inst.name.clone());
             let scope = inst.metadata.get("install_scope").and_then(Value::as_str).unwrap_or("user");
+            let run = HostCommand::ClaudePluginUpdate {
+                plugin: key.clone(),
+                scope: scope.to_string(),
+                project_dir: if scope == "user" { None } else { inst.project_path.clone() },
+                accept_command: accept.cloned(),
+            };
+            let reason = "Claude Code manages marketplace plugins; they are updated with its CLI.".to_string();
+            if run.validate().is_ok() {
+                return Some((vec![run.display()], reason, Some(run)));
+            }
             let mut cmd = format!("claude plugin update {} --scope {scope}", crate::adapters::claude_code::shell_quote(Path::new(&key)));
             if let Some(p) = &inst.project_path {
                 cmd = format!("cd {} && {cmd}", crate::adapters::claude_code::shell_quote(p));
             }
-            Some((vec![cmd], "Claude Code manages marketplace plugins; update them with its CLI.".into()))
+            Some((vec![cmd], reason, None))
         }
         (ToolId::Codex, Origin::Marketplace) => {
             let key = inst.tool_key.clone().unwrap_or_else(|| inst.name.clone());
             Some((
                 vec![format!("codex plugin remove {key}"), format!("codex plugin add {key}")],
                 "Codex has no documented plugin update command; reinstalling fetches the marketplace's current version.".into(),
+                None,
             ))
         }
         _ => None,
@@ -144,7 +167,13 @@ fn files_of(path: &Path) -> BTreeMap<String, String> {
     inventory::fingerprint(path).map(|(_, f)| f).unwrap_or_default()
 }
 
-pub async fn plan(state: &AppState, installation_ids: &[String], policy: ConflictPolicy, include_pinned: bool) -> AppResult<UpdatePlan> {
+pub async fn plan(
+    state: &AppState,
+    installation_ids: &[String],
+    policy: ConflictPolicy,
+    include_pinned: bool,
+    accept_commands: &HashMap<String, String>,
+) -> AppResult<UpdatePlan> {
     if installation_ids.is_empty() {
         return Err(AppError::bad_request("nothing_selected", "Select at least one installation."));
     }
@@ -178,6 +207,9 @@ pub async fn plan(state: &AppState, installation_ids: &[String], policy: Conflic
             mechanism: Mechanism::Unsupported,
             commands: vec![],
             reason: None,
+            runnable: false,
+            run_via: None,
+            runner_reason: None,
             blocked: None,
             changes: FileDiff::default(),
             local_modifications: None,
@@ -191,6 +223,7 @@ pub async fn plan(state: &AppState, installation_ids: &[String], policy: Conflic
             adopt: false,
             subpath: inst.source_subpath.clone(),
             ref_kind: inst.source_ref_kind.clone().unwrap_or_else(|| "default".into()),
+            run_command: None,
         };
         unit.also_affected = stored::by_path(&state.db, &inst.path.display().to_string())
             .await?
@@ -213,10 +246,17 @@ pub async fn plan(state: &AppState, installation_ids: &[String], policy: Conflic
             units.push(unit);
             continue;
         }
-        if let Some((commands, reason)) = commands_for(&inst) {
+        if let Some((commands, reason, run)) = commands_for(&inst, accept_commands.get(&inst.id)) {
             unit.mechanism = Mechanism::Command;
             unit.commands = commands;
             unit.reason = Some(reason);
+            if run.is_some() {
+                let runner = host_commands::status(&state.config);
+                unit.runnable = runner.available;
+                unit.run_via = runner.available.then_some(runner.mode);
+                unit.runner_reason = runner.reason;
+            }
+            unit.run_command = run;
             units.push(unit);
             continue;
         }
@@ -295,8 +335,11 @@ pub async fn plan(state: &AppState, installation_ids: &[String], policy: Conflic
         unit.new_files = new_files;
         units.push(unit);
     }
-    let executable = units.iter().filter(|u| u.mechanism == Mechanism::Hub && u.blocked.is_none()).count();
-    let commands_only = units.iter().filter(|u| u.mechanism == Mechanism::Command && u.blocked.is_none()).count();
+    let executable = units
+        .iter()
+        .filter(|u| (u.mechanism == Mechanism::Hub || (u.mechanism == Mechanism::Command && u.runnable)) && u.blocked.is_none())
+        .count();
+    let commands_only = units.iter().filter(|u| u.mechanism == Mechanism::Command && !u.runnable && u.blocked.is_none()).count();
     let plan = UpdatePlan {
         plan_id: plan_id.clone(),
         policy,
@@ -333,7 +376,7 @@ pub async fn execute(state: &AppState, plan_id: &str) -> AppResult<String> {
                     "path": unit.path, "source_url": unit.source_url, "from_commit": unit.from_commit, "to_commit": unit.to_commit,
                     "to_ref": unit.to_ref, "changes": unit.changes, "conflicts": unit.conflicts, "policy": plan.policy,
                     "preserved_files": unit.preserved_files, "mechanism": unit.mechanism, "commands": unit.commands,
-                    "also_affected": unit.also_affected,
+                    "also_affected": unit.also_affected, "runnable": unit.runnable,
                 }),
             },
         )
@@ -347,12 +390,20 @@ pub async fn execute(state: &AppState, plan_id: &str) -> AppResult<String> {
     crate::operations::begin_batch(state, &batch_id);
     tokio::spawn(async move {
         let guard = st.op_lock.lock().await;
+        let mut recheck: Vec<(ToolId, String)> = Vec::new();
         for (op, unit) in ops {
             if let Some(reason) = &unit.blocked {
                 operations::finish(&st, &op, OperationStatus::Skipped, Some(reason), None).await;
                 continue;
             }
             match unit.mechanism {
+                Mechanism::Command if unit.runnable && unit.run_command.is_some() => {
+                    if run_command_unit(&st, &op, &unit).await
+                        && let Some(HostCommand::ClaudePluginUpdate { plugin, .. }) = &unit.run_command
+                    {
+                        recheck.push((unit.tool, plugin.clone()));
+                    }
+                }
                 Mechanism::Command => {
                     operations::finish(
                         &st,
@@ -378,9 +429,85 @@ pub async fn execute(state: &AppState, plan_id: &str) -> AppResult<String> {
         if let Err(e) = inventory::scan(&st, "operation").await {
             tracing::error!(error = %e, "post-update scan failed");
         }
+        // Updated by the tool's CLI: the plugin usually moved to a new cache
+        // folder, so refresh the update state of what the scan found.
+        for (tool, key) in recheck {
+            let ids: Vec<String> =
+                sqlx::query_scalar("SELECT id FROM installations WHERE tool = ? AND tool_key = ? AND missing_since IS NULL")
+                    .bind(tool.as_str())
+                    .bind(&key)
+                    .fetch_all(&st.db)
+                    .await
+                    .unwrap_or_default();
+            if !ids.is_empty()
+                && let Err(e) = crate::update_manager::check(&st, Some(&ids)).await
+            {
+                tracing::warn!(error = %e, "update check after a CLI update failed");
+            }
+        }
         operations::publish_batch_finished(&st, &bid).await;
     });
     Ok(batch_id)
+}
+
+/// Runs the tool's own update command for one unit. Returns true when the
+/// installation should be checked for updates again.
+async fn run_command_unit(state: &AppState, op: &str, unit: &UpdateUnit) -> bool {
+    let Some(cmd) = &unit.run_command else { return false };
+    operations::progress(state, op, 20, "Running the tool's update command").await;
+    let out = match host_commands::run(&state.config, cmd).await {
+        Ok(out) => out,
+        Err(e) => {
+            operations::fail(state, op, &format!("{e:#}"), None).await;
+            return false;
+        }
+    };
+    operations::merge_details(
+        state,
+        op,
+        json!({ "command": cmd.display(), "exit_code": out.exit_code, "output": out.combined(), "duration_ms": out.duration_ms,
+                "via": out.via, "timed_out": out.timed_out }),
+    )
+    .await;
+    match host_commands::claude_plugin_result(&out) {
+        ClaudePluginResult::Updated(_) => {
+            operations::finish(
+                state,
+                op,
+                OperationStatus::Succeeded,
+                Some("Updated by the tool's CLI. Restart the tool to load the new version."),
+                None,
+            )
+            .await;
+            true
+        }
+        ClaudePluginResult::UpToDate { version, .. } => {
+            let message = match version {
+                Some(v) => format!(
+                    "Nothing changed: Claude Code says {v} is the newest version its marketplace offers. The marketplace decides which version Claude Code installs."
+                ),
+                None => "Nothing changed: Claude Code says this is the newest version its marketplace offers. The marketplace decides which version Claude Code installs.".to_string(),
+            };
+            operations::finish(state, op, OperationStatus::Skipped, Some(&message), None).await;
+            true
+        }
+        ClaudePluginResult::NeedsApproval { command, sha256, .. } => {
+            operations::merge_details(state, op, json!({ "approval": { "command": command, "sha256": sha256 } })).await;
+            operations::finish(
+                state,
+                op,
+                OperationStatus::Failed,
+                None,
+                Some("The marketplace declares a command that must be approved before this update runs."),
+            )
+            .await;
+            false
+        }
+        ClaudePluginResult::Failed { message, .. } => {
+            operations::fail(state, op, &message, None).await;
+            false
+        }
+    }
 }
 
 async fn apply_unit(state: &AppState, op: &str, unit: &UpdateUnit, policy: ConflictPolicy) -> Result<(), (anyhow::Error, Option<bool>)> {

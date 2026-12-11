@@ -13,6 +13,7 @@ pub mod documentation;
 pub mod error;
 pub mod events;
 pub mod filesystem;
+pub mod host_commands;
 pub mod installation;
 pub mod inventory;
 pub mod notification_delivery;

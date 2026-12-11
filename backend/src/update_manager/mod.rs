@@ -102,6 +102,14 @@ async fn check_one(state: &AppState, inst: &StoredInstallation, refs: &RemoteRef
     let current_commit = inst.source_commit.clone().filter(|c| c.len() == 40);
     let current_tree = inst.source_tree_hash();
     let mut info = UpdateInfo::default();
+    // Installed from a marketplace that pins a commit: the update is the
+    // commit the marketplace offers now, whatever the repository's newest is.
+    let marketplace_pin = inst.source_ref.clone().filter(|p| ref_kind == "marketplace" && p.len() == 40);
+    if ref_kind == "marketplace" && marketplace_pin.is_none() {
+        info.status = Some(UpdateStatus::NotCheckable);
+        info.error = Some("The marketplace does not name the commit it offers.".into());
+        return info;
+    }
 
     // Tag-pinned: report newer semver tags, never move.
     if ref_kind == "tag" {
@@ -152,7 +160,7 @@ async fn check_one(state: &AppState, inst: &StoredInstallation, refs: &RemoteRef
             }
         },
     };
-    if current_commit.as_deref() == Some(head.as_str()) {
+    if current_commit.as_deref() == Some(marketplace_pin.as_deref().unwrap_or(&head)) {
         info.status = Some(UpdateStatus::UpToDate);
         return info;
     }
@@ -166,6 +174,15 @@ async fn check_one(state: &AppState, inst: &StoredInstallation, refs: &RemoteRef
         Err(e) => {
             info.status = Some(UpdateStatus::Error);
             info.error = Some(format!("{e:#}"));
+            return info;
+        }
+    };
+    let tip = match marketplace_pin.clone() {
+        None => tip,
+        Some(pin) if state.git.ensure_commit(&repo, &pin).await => pin,
+        Some(pin) => {
+            info.status = Some(UpdateStatus::Error);
+            info.error = Some(format!("The commit the marketplace offers ({}) is not in the repository.", short(&pin)));
             return info;
         }
     };
@@ -189,7 +206,8 @@ async fn check_one(state: &AppState, inst: &StoredInstallation, refs: &RemoteRef
     info.available_commit = Some(tip.clone());
     let to_version = version_at(state, &repo, &tip, subpath.as_deref()).await;
     info.available_version = to_version.clone().or_else(|| Some(short(&tip)));
-    let mut summary = json!({ "branch": branch, "to_commit": tip, "to_version": to_version, "pinned": pinned_commit });
+    let mut summary = json!({ "branch": branch, "to_commit": tip, "to_version": to_version, "pinned": pinned_commit,
+                              "marketplace_pin": marketplace_pin.is_some() });
     if let Some(cur) = current_commit.as_deref().filter(|_| installed_tree.is_some()) {
         let commits = state.git.log_between(&repo, cur, &tip, subpath.as_deref()).await.unwrap_or_default();
         let files = state.git.changed_files(&repo, cur, &tip, subpath.as_deref()).await.unwrap_or_default();
@@ -215,7 +233,10 @@ async fn check_one(state: &AppState, inst: &StoredInstallation, refs: &RemoteRef
     } else {
         summary["note"] = json!("The installed commit is not available from the origin; the comparison used folder hashes only.");
     }
-    if let Some((owner, name)) = git::github_slug(&url)
+    // The repository's latest release says nothing about the commit a
+    // marketplace pins.
+    if marketplace_pin.is_none()
+        && let Some((owner, name)) = git::github_slug(&url)
         && let Ok(Some(rel)) = registry::github_latest_release(&state.http, &owner, &name).await
     {
         summary["release"] = json!({ "tag": rel.tag, "name": rel.name, "url": rel.url,

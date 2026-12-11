@@ -1,10 +1,10 @@
 <script lang="ts">
   import { GitCommitHorizontal, ExternalLink } from '@lucide/svelte';
   import { api } from '../api/client';
-  import type { Batch, UpdatePlan } from '../api/types';
+  import type { Batch, CommandRunDetails, UpdatePlan } from '../api/types';
   import PlanFlow from './PlanFlow.svelte';
   import UnitHead from './UnitHead.svelte';
-  import CommandList from './CommandList.svelte';
+  import HostCommandNotice from './HostCommandNotice.svelte';
   import FileList from './FileList.svelte';
   import ToolChip from './ToolChip.svelte';
   import VersionText from './VersionText.svelte';
@@ -23,6 +23,12 @@
   }
   let { open = $bindable(false), installationIds, includePinned = $bindable(false), ondone }: Props = $props();
   let policy = $state<'keep_local' | 'overwrite'>('keep_local');
+  // After the user approves a marketplace-declared command, the next plan
+  // covers only that installation and carries the approval.
+  let retry = $state<{ ids: string[]; accept: Record<string, string> } | null>(null);
+  $effect(() => {
+    if (!open) retry = null;
+  });
 </script>
 
 <PlanFlow
@@ -33,7 +39,18 @@
   doneTitle={t('update.done')}
   size="xl"
   load={() =>
-    api.post<UpdatePlan>('/updates/plan', { installation_ids: installationIds, policy, include_pinned: includePinned })}
+    api.post<UpdatePlan>('/updates/plan', {
+      installation_ids: retry?.ids ?? installationIds,
+      policy,
+      include_pinned: includePinned,
+      accept_commands: retry?.accept ?? {},
+    })}
+  approve={(op, restart) => {
+    const approval = (op.details as CommandRunDetails | null)?.approval;
+    if (!op.installation_id || !approval) return;
+    retry = { ids: [op.installation_id], accept: { [op.installation_id]: approval.sha256 } };
+    restart();
+  }}
   execute={(p) =>
     api.post<{ batch_id: string }>('/updates/execute', { plan_id: p.plan_id, confirm: true }).then((r) => r.batch_id)}
   {ondone}
@@ -91,7 +108,16 @@
             {#if u.blocked}
               <Callout tone="danger" title={t('plan.blocked')}>{serverText(u.blocked)}</Callout>
             {:else if u.mechanism === 'command'}
-              <CommandList commands={u.commands} reason={u.reason} />
+              <HostCommandNotice
+                commands={u.commands}
+                reason={u.reason}
+                runnable={u.runnable}
+                via={u.run_via}
+                runnerReason={u.runner_reason}
+              />
+              {#if retry?.accept[u.installation_id]}
+                <Callout tone="warn" title={t('runner.approved_title')}>{t('runner.approved_body')}</Callout>
+              {/if}
             {:else if u.mechanism === 'unsupported'}
               <Callout tone="warn" title={t('plan.unsupported')}>{serverText(u.reason)}</Callout>
             {:else}

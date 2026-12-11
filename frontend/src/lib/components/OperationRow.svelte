@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import { Download, ArrowUpCircle, Trash2, Power, PowerOff, Undo2 } from '@lucide/svelte';
+  import { Download, ArrowUpCircle, Trash2, Power, PowerOff, Undo2, Wrench } from '@lucide/svelte';
   import type { Operation } from '../api/types';
   import Badge from '../ds/Badge.svelte';
   import ToolChip from './ToolChip.svelte';
@@ -22,6 +22,7 @@
     enable: Power,
     disable: PowerOff,
     rollback: Undo2,
+    tool_update: Wrench,
   };
   const Icon = $derived(icons[op.kind] ?? Download);
   const tone = $derived(

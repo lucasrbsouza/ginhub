@@ -83,10 +83,15 @@ pub struct UpdatePlanBody {
     policy: crate::update_manager::apply::ConflictPolicy,
     #[serde(default)]
     include_pinned: bool,
+    /// Installation id → SHA-256 of a marketplace-declared command the user
+    /// approved after reviewing it.
+    #[serde(default)]
+    accept_commands: std::collections::HashMap<String, String>,
 }
 
 pub async fn update_plan(State(state): State<AppState>, Json(body): Json<UpdatePlanBody>) -> AppResult<Json<Value>> {
-    let plan = crate::update_manager::apply::plan(&state, &body.installation_ids, body.policy, body.include_pinned).await?;
+    let plan =
+        crate::update_manager::apply::plan(&state, &body.installation_ids, body.policy, body.include_pinned, &body.accept_commands).await?;
     Ok(Json(serde_json::to_value(plan).map_err(anyhow::Error::from)?))
 }
 

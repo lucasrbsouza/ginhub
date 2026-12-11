@@ -24,6 +24,8 @@ GinHub is designed to run on your own machine, for one user, reachable from `loc
 - A malicious or compromised Skill or Plugin repository that you analyse or install.
 - Paths in tool configuration files or repositories that try to make GinHub read or write outside its allowed folders.
 - Push subscription endpoints used to make the server send requests to arbitrary hosts (SSRF).
+- Anything that could make GinHub, or its host agent, run a program other than the official tool commands you
+  confirmed, or pass them arguments you did not see.
 
 Out of scope: an attacker who already runs code as your user, or who has the access token and network access to a
 GinHub you exposed on purpose.
@@ -60,8 +62,34 @@ GinHub you exposed on purpose.
   Local paths are refused unless `GINHUB_ALLOW_LOCAL_SOURCES` is set, which is meant for tests.
 - Git runs without system or global configuration (so no credential helpers), with hooks disabled, symlinks checked out
   as plain files, terminal prompts off, the `ext` protocol refused, into GinHub's own cache and with a timeout. Nothing from the repository is executed: no install scripts, no hooks, no commands from READMEs.
-- When a package needs a command (marketplace plugins, npm plugins), GinHub shows the command and its purpose and
-  never runs it. Plugins that run code inside a tool require an explicit acknowledgement before installation.
+- When a package needs a command (marketplace plugins, npm plugins), GinHub shows the command and its purpose. Plugins
+  that run code inside a tool require an explicit acknowledgement before installation.
+
+**Official tool commands**
+
+- GinHub can run exactly four commands, built from a fixed list and never from text: `claude update`, `codex update`,
+  `opencode upgrade [<version>]` and `claude plugin update <name@marketplace> --scope user|project|local --json`,
+  optionally with `--accept-command <sha256>`. Plugin and marketplace names must match `[A-Za-z0-9._-]`, project
+  folders must be absolute without `..`, the version must be a release number (`1.19.6`, `2.0.0-beta.1`) and the hash
+  must be 64 hexadecimal characters.
+- Each run follows a plan you confirmed (the exact command is shown first). Programs are started directly, without a
+  shell, with stdin closed, a timeout, and without GinHub's own environment variables (so the access token and the
+  GitHub token are not passed on). The output is stored in the operation history.
+- GinHub never passes `--yes`. When a Claude Code marketplace declares a command of its own, Claude Code refuses the
+  update; GinHub shows that command and only repeats the update with `--accept-command` and the hash Claude Code
+  reported, after you approve it. If the command changes, the hash no longer matches and Claude Code refuses again.
+- `GINHUB_HOST_COMMANDS=false` turns this off; GinHub then only shows commands.
+
+**Host agent** (optional; needed only when GinHub runs in Docker)
+
+- The same binary, started with `ginhub host-agent` as a user service. It refuses to run as root.
+- It reads requests from `data/host-agent/requests/`, a folder with mode `0700`. It ignores files that are not regular
+  files owned by its own user, requests older than two minutes, and anything that does not parse as one of the four
+  commands; every request is validated again with the same rules as above. It runs one command at a time.
+- It opens no network port. Whoever can write to GinHub's data folder as your user can ask it to run those four
+  commands, which is no more than that user can already do.
+- It also writes `data/host-probe.json` with the `--version` output of each CLI.
+- A command interrupted by a stop of the agent is reported as failed and never re-run.
 - Packages are copied without symlinks and without `.git`. Secrets found in tool configuration (tokens, API keys) are
   redacted before being stored or displayed.
 
@@ -82,6 +110,8 @@ GinHub you exposed on purpose.
   tmpfs. No privileged mode, no Docker socket.
 - Only the folders listed in `docker-compose.override.yml` are visible. Note that a tool folder may also contain that
   tool's own credentials (for example `~/.codex/auth.json`); GinHub does not read them, but the container can see them.
+- The container cannot start programs on your computer. Tool updates from Docker go through the host agent described
+  above, only if you install it.
 
 ## Hardening tips
 

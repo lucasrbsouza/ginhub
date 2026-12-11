@@ -2,11 +2,12 @@
   import { CircleCheck, CircleX, CircleMinus, Clock, CirclePause } from '@lucide/svelte';
   import { onDestroy } from 'svelte';
   import { api } from '../api/client';
-  import type { Batch, Operation } from '../api/types';
+  import type { Batch, CommandRunDetails, Operation } from '../api/types';
   import Progress from '../ds/Progress.svelte';
   import Spinner from '../ds/Spinner.svelte';
   import ToolChip from './ToolChip.svelte';
   import ScopeTag from './ScopeTag.svelte';
+  import CommandOutput from './CommandOutput.svelte';
   import { live } from '../state/live.svelte';
   import { t } from '../i18n/index.svelte';
   import { serverText } from '../utils/server-text';
@@ -14,8 +15,11 @@
   interface Props {
     batchId: string;
     ondone?: (batch: Batch) => void;
+    /** Offered when a failed operation waits for a command approval. */
+    onapprove?: (op: Operation) => void;
   }
-  let { batchId, ondone }: Props = $props();
+  let { batchId, ondone, onapprove }: Props = $props();
+  const runDetails = (op: Operation) => (op.details ?? {}) as CommandRunDetails;
 
   let batch = $state<Batch | null>(null);
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -106,6 +110,12 @@
             {/if}
             {#if op.error}<p class="error">{serverText(op.error)}</p>
             {:else if op.message}<p class="msg">{serverText(op.message)}</p>{/if}
+            {#if op.status !== 'running' && (runDetails(op).output !== undefined || runDetails(op).approval)}
+              <CommandOutput
+                details={runDetails(op)}
+                onapprove={onapprove && runDetails(op).approval && batch.done ? () => onapprove(op) : undefined}
+              />
+            {/if}
           </div>
         </li>
       {/each}

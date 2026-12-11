@@ -12,7 +12,7 @@
   let { title, description, id, flush = false, actions, children, headingLevel = 2 }: Props = $props();
 </script>
 
-<section class="panel" class:flush aria-labelledby={title && id ? `${id}-title` : undefined}>
+<section class="panel" class:flush {id} aria-labelledby={title && id ? `${id}-title` : undefined}>
   {#if title || actions}
     <header class="head">
       <div class="titles">

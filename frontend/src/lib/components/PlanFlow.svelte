@@ -8,7 +8,7 @@
   import Skeleton from '../ds/Skeleton.svelte';
   import ErrorState from '../ds/ErrorState.svelte';
   import BatchProgress from './BatchProgress.svelte';
-  import type { Batch } from '../api/types';
+  import type { Batch, Operation } from '../api/types';
   import { t } from '../i18n/index.svelte';
   import { errorMessage } from '../utils/errors';
   import { toasts } from '../state/toasts.svelte';
@@ -27,6 +27,8 @@
     review: Snippet<[P, () => void]>;
     doneTitle: string;
     ondone?: (batch: Batch) => void;
+    /** Approve a command an operation is waiting for; `restart` loads a new plan. */
+    approve?: (op: Operation, restart: () => void) => void;
   }
 
   let {
@@ -42,6 +44,7 @@
     review,
     doneTitle,
     ondone,
+    approve,
   }: Props = $props();
 
   let phase = $state<'loading' | 'review' | 'running' | 'done' | 'error'>('loading');
@@ -123,7 +126,16 @@
       <div class="ack"><Checkbox bind:checked={ack} label={acknowledge} /></div>
     {/if}
   {:else if (phase === 'running' || phase === 'done') && batchId}
-    <BatchProgress {batchId} ondone={finished} />
+    <BatchProgress
+      {batchId}
+      ondone={finished}
+      onapprove={approve
+        ? (op) => {
+            batchId = null;
+            approve(op, fetchPlan);
+          }
+        : undefined}
+    />
   {/if}
 
   {#snippet footer()}

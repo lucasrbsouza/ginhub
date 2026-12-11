@@ -23,6 +23,25 @@ describe('backend text translation', () => {
     );
   });
 
+  it('translates the results of official commands', () => {
+    expect(
+      translateWith(
+        table,
+        'The command reported no error, but the installed version is still 1.19.1. Its output says what happened.',
+      ),
+    ).toBe(
+      'O comando não informou erro, mas a versão instalada continua 1.19.1. A saída do comando mostra o que aconteceu.',
+    );
+    expect(
+      translateWith(
+        table,
+        'Nothing changed: Claude Code says 1.3.0 is the newest version its marketplace offers. The marketplace decides which version Claude Code installs.',
+      ),
+    ).toBe(
+      'Nada mudou: o Claude Code diz que 1.3.0 é a versão mais nova que o marketplace dele oferece. É o marketplace que decide qual versão o Claude Code instala.',
+    );
+  });
+
   it('translates the part after a label', () => {
     expect(translateWith(table, 'Agent Skill: Loaded at startup from the plugins folder.')).toBe(
       'Agent Skill: Carregado na inicialização a partir da pasta de plugins.',

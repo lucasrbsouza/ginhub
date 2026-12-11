@@ -106,7 +106,7 @@
   "commands": {
     "title": "Comando oficial da ferramenta",
     "default_reason": "Esta operação pertence à própria ferramenta. Execute o comando abaixo no seu terminal.",
-    "not_executed": "O GinHub não executa este comando. Depois de executá-lo, o inventário é atualizado na próxima varredura."
+    "not_executed": "O GinHub não executa este comando aqui. Depois de executá-lo, o inventário é atualizado na próxima varredura."
   },
   "connection": {
     "connecting": "Conectando ao servidor…",
@@ -305,7 +305,7 @@
     "tool_update_available": {
       "title": "{tool} — Nova atualização disponível",
       "body": "Versão {latest} disponível (instalada: {installed}).",
-      "action": "Leia as notas da versão e atualize pelo comando oficial da ferramenta. O GinHub não atualiza ferramentas de IA."
+      "action": "Leia as notas da versão e atualize em Ferramentas: o GinHub executa o comando oficial da ferramenta depois da sua confirmação."
     },
     "integration_update_available": {
       "title": "{name} — Nova versão encontrada",
@@ -810,7 +810,8 @@
     "branch": "Branch",
     "tag": "Tag",
     "commit": "Commit",
-    "default": "Branch padrão"
+    "default": "Branch padrão",
+    "marketplace": "Fixado pelo marketplace"
   },
   "operations": {
     "kinds": {
@@ -819,7 +820,8 @@
       "remove": "Remoção",
       "enable": "Ativação",
       "disable": "Desativação",
-      "rollback": "Restauração"
+      "rollback": "Restauração",
+      "tool_update": "Atualização de ferramenta"
     },
     "status": {
       "pending": "Na fila",
@@ -1212,7 +1214,8 @@
       "push": "Notificações do sistema",
       "monitoring": "Monitoramento",
       "maintenance": "Manutenção",
-      "about": "Sobre"
+      "about": "Sobre",
+      "commands": "Comandos oficiais"
     },
     "theme": "Tema",
     "theme_help": "Sistema acompanha a preferência do sistema operacional.",
@@ -1282,7 +1285,7 @@
     },
     "check_on_open": "Verificar ao abrir o GinHub",
     "check_on_open_help": "Verifica atualizações ao abrir, se a última verificação tiver mais de {minutes} minutos.",
-    "never_auto_update": "O GinHub nunca atualiza Skills, Plugins ou ferramentas sozinho. Ele só verifica e avisa.",
+    "never_auto_update": "O GinHub nunca atualiza Skills, Plugins ou ferramentas sozinho. Ele verifica, avisa e só atualiza quando você confirma.",
     "backup_retention": "Guardar backups por (dias)",
     "backup_retention_help": "Backups mais antigos são apagados e deixam de poder ser restaurados.",
     "missing_retention": "Esquecer instalações removidas após (dias)",
@@ -1377,10 +1380,10 @@
     "version_title": "Versão",
     "from": "fonte: {source}",
     "version_unknown_title": "Versão instalada desconhecida",
-    "version_unknown_body": "O container não executa programas do host. Para informar as versões, rode ./scripts/host-probe.sh no host; o arquivo gerado é lido pelo GinHub.",
+    "version_unknown_body": "O container não executa programas do host. Para ver as versões (e atualizar as ferramentas pelo GinHub), instale o agente do host. Para só registrar as versões, rode ./scripts/host-probe.sh no host.",
     "version_unknown_windows": "No Windows, use scripts\\host-probe.ps1 no PowerShell.",
     "update_how": "Como atualizar (comando oficial)",
-    "update_note": "O GinHub não atualiza ferramentas de IA. Execute o comando no seu terminal.",
+    "update_note": "O GinHub executa o comando oficial de atualização da ferramenta depois da sua confirmação.",
     "release_notes": "Notas da versão",
     "official_docs": "Documentação oficial",
     "dirs_title": "Diretórios de configuração",
@@ -1398,7 +1401,10 @@
       "one": "{count} caminho observado",
       "other": "{count} caminhos observados",
       "zero": "{count} caminhos observados"
-    }
+    },
+    "update_manual_note": "Execute o comando no seu terminal: esta ferramenta não é atualizada pelo GinHub.",
+    "update": "Atualizar",
+    "update_tool": "Atualizar {tool}"
   },
   "update": {
     "title": {
@@ -1529,5 +1535,52 @@
       "zero": "{count} arquivos alterados"
     },
     "compare": "Comparar no repositório"
+  },
+  "runner": {
+    "reason": {
+      "disabled": "A execução de comandos oficiais está desligada nesta instalação (GINHUB_HOST_COMMANDS=off).",
+      "agent_not_installed": "O GinHub roda no Docker e não consegue executar programas do seu computador. Para ele executar comandos oficiais, instale o agente do host no seu computador:",
+      "agent_not_running": "O agente do host não está respondendo. Inicie-o de novo:",
+      "agent_outdated": "O agente do host instalado é de uma versão anterior do GinHub e não entende os comandos desta versão. Depois de atualizar o container (docker compose up -d --build), instale o agente de novo:"
+    },
+    "restart_macos": "No macOS: launchctl kickstart -k gui/$(id -u)/ginhub.host-agent",
+    "see_settings": "Ver em Configurações → Comandos oficiais",
+    "will_run_title": "O GinHub vai executar o comando oficial da ferramenta",
+    "will_run_direct": "Ele roda no seu computador, com o seu usuário, só depois que você confirmar. A saída do comando fica no histórico.",
+    "will_run_agent": "O agente do host executa o comando no seu computador, com o seu usuário, só depois que você confirmar. A saída do comando fica no histórico.",
+    "approval_title": "O marketplace pede para executar um comando",
+    "approval_body": "Durante esta atualização, o Claude Code executaria o comando abaixo, declarado pelo marketplace do plugin. Ele só roda se você aprovar exatamente este comando. Revise antes: se não confiar, não aprove.",
+    "approval_command": "Comando declarado pelo marketplace",
+    "approval_hash": "Identificador do comando (SHA-256): {sha}…",
+    "approve": "Revisar e atualizar com este comando",
+    "approved_title": "Comando do marketplace aprovado",
+    "approved_body": "Esta atualização vai incluir a aprovação do comando declarado pelo marketplace. O Claude Code recusa a atualização se o comando mudar.",
+    "output": "Saída do comando",
+    "exit_code": "código de saída {code}",
+    "timed_out": "tempo esgotado",
+    "no_output": "(sem saída)",
+    "mode": {
+      "direct": "Executa no seu computador",
+      "host_agent": "Agente do host conectado",
+      "none": "Indisponível"
+    },
+    "refresh": "Verificar de novo",
+    "direct_body": "O GinHub está rodando direto no seu computador (fora do Docker) e executa os comandos oficiais ele mesmo.",
+    "agent_version": "Versão do agente",
+    "agent_started": "Iniciado em",
+    "agent_heartbeat": "Último sinal",
+    "allowed_title": "Comandos que o GinHub pode executar",
+    "safety_note": "Somente estes comandos, com argumentos validados e sem shell. Cada execução precisa da sua confirmação e fica registrada no histórico. Scripts de repositórios nunca são executados.",
+    "settings_help": "Atualizar ferramentas de IA e plugins de marketplace exige executar o comando oficial de cada ferramenta no seu computador."
+  },
+  "tool_update": {
+    "title": "Atualizar {tool}",
+    "description": "Confira o comando antes de confirmar.",
+    "confirm": "Atualizar",
+    "done": "Atualização de {tool}",
+    "already_current": "A versão instalada já é a mais recente conhecida. O comando ainda pode ser executado para conferir.",
+    "not_supported": "O GinHub não atualiza esta ferramenta",
+    "manual": "Instruções oficiais",
+    "restart_note": "Sessões abertas da ferramenta continuam na versão anterior até serem reiniciadas."
   }
 }

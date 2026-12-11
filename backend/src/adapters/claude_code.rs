@@ -12,7 +12,7 @@ use super::{
     ProjectRef, RemovalSpec, Resolution, SourceInfo, ToolAdapter, ToolDetection, ToolUpdateSource, UsageFacts, dir_info,
 };
 use crate::core::time::parse as parse_time;
-use crate::core::{DateConfidence, Format, InstallStatus, Kind, Mechanism, Origin, Scope, ToolId};
+use crate::core::{DateConfidence, Format, InstallStatus, Kind, Mechanism, Origin, RefKind, Scope, ToolId};
 use crate::filesystem::config_edit::{ConfigEdit, EditKind};
 
 pub struct ClaudeCodeAdapter;
@@ -251,11 +251,20 @@ fn plugin_source(market: Option<&Marketplace>, plugin: &str, commit: Option<Stri
                 }
                 _ => None,
             }?;
+            // A marketplace can pin the plugin to one commit (`sha`): Claude
+            // Code installs that commit, not the repository's newest one.
+            let pin = o
+                .get("sha")
+                .and_then(Value::as_str)
+                .filter(|s| s.len() == 40 && s.chars().all(|c| c.is_ascii_hexdigit()))
+                .map(str::to_lowercase);
             Some(SourceInfo {
                 url,
-                ref_name: o.get("ref").and_then(Value::as_str).map(String::from),
-                ref_kind: None,
-                commit: o.get("sha").and_then(Value::as_str).map(String::from).or(commit),
+                ref_name: pin.clone().or_else(|| o.get("ref").and_then(Value::as_str).map(String::from)),
+                ref_kind: pin.as_ref().map(|_| RefKind::Marketplace),
+                // The commit actually installed; the pin only for records
+                // older than `gitCommitSha`.
+                commit: commit.or(pin),
                 subpath: o.get("path").and_then(Value::as_str).map(String::from),
                 evidence,
                 tree_hash: None,
@@ -674,6 +683,26 @@ mod tests {
         assert_eq!(p.installed_at_confidence, DateConfidence::Proven);
         assert_eq!(p.source.as_ref().unwrap().url, "https://github.com/o/r");
         assert_eq!(p.source.as_ref().unwrap().commit.as_deref(), Some("abc"));
+    }
+
+    #[test]
+    fn follows_the_commit_the_marketplace_pins() {
+        let pin = "45bd1ae2c471cd861b8b6903f7dcab7c57aa0e59";
+        let market = Marketplace {
+            url: Some("https://github.com/o/market".into()),
+            entries: HashMap::from([(
+                "cr".to_string(),
+                json!({"name":"cr","source":{"source":"url","url":"https://github.com/o/cr.git","sha":pin}}),
+            )]),
+        };
+        let installed = "218590c03ecb1eee32e457870d90234656d591e4".to_string();
+        let src = plugin_source(Some(&market), "cr", Some(installed.clone())).unwrap();
+        assert_eq!(src.url, "https://github.com/o/cr.git");
+        assert_eq!(src.ref_kind, Some(RefKind::Marketplace));
+        assert_eq!(src.ref_name.as_deref(), Some(pin));
+        assert_eq!(src.commit.as_deref(), Some(installed.as_str()));
+        // Older records without gitCommitSha: the pin is what was installed.
+        assert_eq!(plugin_source(Some(&market), "cr", None).unwrap().commit.as_deref(), Some(pin));
     }
 
     #[test]

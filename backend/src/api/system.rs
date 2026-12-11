@@ -116,6 +116,22 @@ pub async fn tools(State(state): State<AppState>) -> AppResult<Json<Value>> {
     Ok(Json(json!({ "items": crate::tool_updates::list(&state).await? })))
 }
 
+pub async fn host_commands(State(state): State<AppState>) -> Json<Value> {
+    Json(serde_json::to_value(crate::host_commands::status(&state.config)).unwrap_or_default())
+}
+
+pub async fn tool_update_plan(State(state): State<AppState>, Path(id): Path<String>) -> AppResult<Json<Value>> {
+    let tool = crate::core::ToolId::parse(&id).ok_or_else(|| AppError::bad_request("unknown_tool", "Unknown tool."))?;
+    let plan = crate::tool_updates::plan_update(&state, tool).await?;
+    Ok(Json(serde_json::to_value(plan).map_err(anyhow::Error::from)?))
+}
+
+pub async fn tool_update_execute(State(state): State<AppState>, Json(body): Json<super::Confirm>) -> AppResult<Response> {
+    super::require_confirm(&body)?;
+    let batch_id = crate::tool_updates::execute_update(&state, &body.plan_id).await?;
+    Ok((StatusCode::ACCEPTED, Json(json!({ "batch_id": batch_id }))).into_response())
+}
+
 pub async fn check_tools(State(state): State<AppState>) -> AppResult<Response> {
     let started = crate::background_worker::trigger(&state, JobId::CheckToolUpdates, "manual").await?;
     Ok((StatusCode::ACCEPTED, Json(json!({ "started": started }))).into_response())

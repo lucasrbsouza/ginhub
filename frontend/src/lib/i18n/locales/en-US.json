@@ -99,7 +99,7 @@
   "commands": {
     "title": "Official tool command",
     "default_reason": "This operation belongs to the tool itself. Run the command below in your terminal.",
-    "not_executed": "GinHub does not run this command. After you run it, the inventory picks up the change on the next scan."
+    "not_executed": "GinHub does not run this command here. After you run it, the inventory is updated on the next scan."
   },
   "connection": {
     "connecting": "Connecting to the server…",
@@ -289,7 +289,7 @@
     "tool_update_available": {
       "title": "{tool} — New update available",
       "body": "Version {latest} is available (installed: {installed}).",
-      "action": "Read the release notes and update with the tool's official command. GinHub does not update AI tools."
+      "action": "Read the release notes and update from Tools: GinHub runs the tool's official command after you confirm."
     },
     "integration_update_available": {
       "title": "{name} — New version found",
@@ -779,7 +779,8 @@
     "branch": "Branch",
     "tag": "Tag",
     "commit": "Commit",
-    "default": "Default branch"
+    "default": "Default branch",
+    "marketplace": "Pinned by the marketplace"
   },
   "operations": {
     "kinds": {
@@ -788,7 +789,8 @@
       "remove": "Removal",
       "enable": "Enable",
       "disable": "Disable",
-      "rollback": "Restore"
+      "rollback": "Restore",
+      "tool_update": "Tool update"
     },
     "status": {
       "pending": "Queued",
@@ -1165,7 +1167,8 @@
       "push": "System notifications",
       "monitoring": "Monitoring",
       "maintenance": "Maintenance",
-      "about": "About"
+      "about": "About",
+      "commands": "Official commands"
     },
     "theme": "Theme",
     "theme_help": "System follows your operating system preference.",
@@ -1234,7 +1237,7 @@
     },
     "check_on_open": "Check when GinHub opens",
     "check_on_open_help": "Checks for updates on open if the last check is older than {minutes} minutes.",
-    "never_auto_update": "GinHub never updates Skills, Plugins or tools on its own. It only checks and notifies.",
+    "never_auto_update": "GinHub never updates Skills, Plugins or tools on its own. It checks, notifies, and updates only when you confirm.",
     "backup_retention": "Keep backups for (days)",
     "backup_retention_help": "Older backups are deleted and can no longer be restored.",
     "missing_retention": "Forget removed installations after (days)",
@@ -1327,10 +1330,10 @@
     "version_title": "Version",
     "from": "source: {source}",
     "version_unknown_title": "Installed version unknown",
-    "version_unknown_body": "The container does not run host programs. To report versions, run ./scripts/host-probe.sh on the host; GinHub reads the file it writes.",
+    "version_unknown_body": "The container does not run host programs. To see versions (and update tools from GinHub), install the host agent. To only record versions, run ./scripts/host-probe.sh on the host.",
     "version_unknown_windows": "On Windows, use scripts\\host-probe.ps1 in PowerShell.",
     "update_how": "How to update (official command)",
-    "update_note": "GinHub does not update AI tools. Run the command in your terminal.",
+    "update_note": "GinHub runs the tool's official update command after you confirm.",
     "release_notes": "Release notes",
     "official_docs": "Official documentation",
     "dirs_title": "Configuration directories",
@@ -1347,7 +1350,10 @@
     "watched": {
       "one": "{count} watched path",
       "other": "{count} watched paths"
-    }
+    },
+    "update_manual_note": "Run the command in your terminal: GinHub does not update this tool.",
+    "update": "Update",
+    "update_tool": "Update {tool}"
   },
   "update": {
     "title": {
@@ -1469,5 +1475,52 @@
       "other": "{count} files changed"
     },
     "compare": "Compare in the repository"
+  },
+  "runner": {
+    "reason": {
+      "disabled": "Running official commands is turned off in this installation (GINHUB_HOST_COMMANDS=off).",
+      "agent_not_installed": "GinHub runs in Docker and cannot run programs on your computer. To let it run official commands, install the host agent on your computer:",
+      "agent_not_running": "The host agent is not answering. Start it again:",
+      "agent_outdated": "The installed host agent comes from an earlier GinHub version and does not understand this version's commands. After updating the container (docker compose up -d --build), install the agent again:"
+    },
+    "restart_macos": "On macOS: launchctl kickstart -k gui/$(id -u)/ginhub.host-agent",
+    "see_settings": "See Settings → Official commands",
+    "will_run_title": "GinHub will run the tool's official command",
+    "will_run_direct": "It runs on your computer, as your user, only after you confirm. The command's output is kept in the history.",
+    "will_run_agent": "The host agent runs the command on your computer, as your user, only after you confirm. The command's output is kept in the history.",
+    "approval_title": "The marketplace asks to run a command",
+    "approval_body": "During this update, Claude Code would run the command below, declared by the plugin's marketplace. It only runs if you approve this exact command. Review it first: if you do not trust it, do not approve it.",
+    "approval_command": "Command declared by the marketplace",
+    "approval_hash": "Command identifier (SHA-256): {sha}…",
+    "approve": "Review and update with this command",
+    "approved_title": "Marketplace command approved",
+    "approved_body": "This update will carry the approval of the command the marketplace declared. Claude Code refuses the update if that command changes.",
+    "output": "Command output",
+    "exit_code": "exit code {code}",
+    "timed_out": "timed out",
+    "no_output": "(no output)",
+    "mode": {
+      "direct": "Runs on your computer",
+      "host_agent": "Host agent connected",
+      "none": "Not available"
+    },
+    "refresh": "Check again",
+    "direct_body": "GinHub is running directly on your computer (outside Docker) and runs official commands itself.",
+    "agent_version": "Agent version",
+    "agent_started": "Started",
+    "agent_heartbeat": "Last signal",
+    "allowed_title": "Commands GinHub can run",
+    "safety_note": "Only these commands, with validated arguments and no shell. Each run needs your confirmation and is recorded in the history. Repository scripts are never run.",
+    "settings_help": "Updating AI tools and marketplace plugins means running each tool's official command on your computer."
+  },
+  "tool_update": {
+    "title": "Update {tool}",
+    "description": "Check the command before you confirm.",
+    "confirm": "Update",
+    "done": "{tool} update",
+    "already_current": "The installed version is already the latest known one. You can still run the command to check.",
+    "not_supported": "GinHub does not update this tool",
+    "manual": "Official instructions",
+    "restart_note": "Open sessions of the tool keep the previous version until they are restarted."
   }
 }
