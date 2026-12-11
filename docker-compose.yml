@@ -1,0 +1,58 @@
+# GinHub — local hub for AI Skills & Plugins.
+#
+# Quick start (Linux / macOS):
+#   scripts/setup.sh --project-root ~/code   # writes .env and docker-compose.override.yml
+#   docker compose up -d --build
+#   open http://localhost:8484
+#
+# The container only sees what is mounted. scripts/setup.sh generates
+# docker-compose.override.yml with your tool folders (~/.claude, ~/.codex,
+# ~/.agents, ~/.config/opencode, ~/.gemini) and the project roots you
+# authorize, each at the same absolute path as on the host, so paths recorded
+# by the tools stay valid inside the container. See README.md.
+
+name: ginhub
+
+services:
+  ginhub:
+    build: .
+    image: ginhub:local
+    container_name: ginhub
+    restart: unless-stopped
+    user: "${GINHUB_UID:-1000}:${GINHUB_GID:-1000}"
+    ports:
+      # Loopback only by default. To reach GinHub from other devices see
+      # "Access from other devices" in README.md (needs HTTPS for Web Push).
+      - "${GINHUB_PUBLISH:-127.0.0.1:8484}:8484"
+    environment:
+      GINHUB_BIND: 0.0.0.0:8484
+      GINHUB_DATA_DIR: /data
+      GINHUB_STATIC_DIR: /app/web
+      GINHUB_HOST_HOME: ${GINHUB_HOST_HOME:?GINHUB_HOST_HOME is not set. Run scripts/setup.sh or copy .env.example to .env}
+      GINHUB_PROJECT_ROOTS: ${GINHUB_PROJECT_ROOTS:-}
+      GINHUB_EXTRA_ROOTS: ${GINHUB_EXTRA_ROOTS:-}
+      GINHUB_ACCESS_TOKEN: ${GINHUB_ACCESS_TOKEN:-}
+      GINHUB_ALLOWED_HOSTS: ${GINHUB_ALLOWED_HOSTS:-}
+      GINHUB_GITHUB_TOKEN: ${GINHUB_GITHUB_TOKEN:-}
+      GINHUB_VAPID_SUBJECT: ${GINHUB_VAPID_SUBJECT:-}
+      GINHUB_WORKER: ${GINHUB_WORKER:-true}
+      GINHUB_WATCH: ${GINHUB_WATCH:-true}
+      GINHUB_LOG: ${GINHUB_LOG:-info}
+      GINHUB_LOG_FORMAT: ${GINHUB_LOG_FORMAT:-json}
+    volumes:
+      # SQLite database, VAPID keys, backups, repository cache, host probe.
+      - ${GINHUB_DATA_PATH:-./data}:/data
+    # Hardening: no root, no extra capabilities, read-only image.
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    stop_grace_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: "3"

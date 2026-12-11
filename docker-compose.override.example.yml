@@ -1,0 +1,19 @@
+# Example of the file scripts/setup.sh generates. Copy it to
+# docker-compose.override.yml and adjust the paths if you cannot run the
+# script. Every host folder is mounted at the SAME absolute path inside the
+# container. Only mount folders that exist: Docker creates missing ones as
+# root-owned empty folders.
+services:
+  ginhub:
+    volumes:
+      # AI tool folders (read and write, guarded by GinHub's own checks).
+      - "/home/you/.claude:/home/you/.claude"
+      - "/home/you/.codex:/home/you/.codex"
+      - "/home/you/.agents:/home/you/.agents"
+      - "/home/you/.config/opencode:/home/you/.config/opencode"
+      - "/home/you/.gemini:/home/you/.gemini"
+      # Read only, used to detect installed tools and their versions.
+      - "/home/you/.local/share/claude/versions:/home/you/.local/share/claude/versions:ro"
+      - "/home/you/.antigravity:/home/you/.antigravity:ro"
+      # Project roots listed in GINHUB_PROJECT_ROOTS.
+      - "/home/you/code:/home/you/code"
