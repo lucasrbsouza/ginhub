@@ -36,6 +36,7 @@ COPY --from=server /src/backend/target/release/ginhub /usr/local/bin/ginhub
 COPY --from=web /src/frontend/dist /app/web
 
 ENV GINHUB_BIND=0.0.0.0:8484 \
+    GINHUB_IN_CONTAINER=1 \
     GINHUB_DATA_DIR=/data \
     GINHUB_STATIC_DIR=/app/web \
     HOME=/tmp
