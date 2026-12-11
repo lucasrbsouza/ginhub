@@ -47,9 +47,9 @@
     }}
   >
     <div class="drawer-panel">
-      <button type="button" class="drawer-close" aria-label={t('common.close')} onclick={closeNav}
-        ><X size={18} aria-hidden="true" /></button
-      >
+      <button type="button" class="drawer-close" aria-label={t('common.close')} onclick={closeNav}>
+        <X size={18} aria-hidden="true" />
+      </button>
       <Sidebar mobile onnavigate={closeNav} />
     </div>
   </dialog>

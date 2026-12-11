@@ -118,9 +118,9 @@
     <Callout tone="warn" title={t('push.denied_title')}><p>{t('push.denied_body')}</p></Callout>
   {:else}
     <div class="this">
-      <span class="ico" aria-hidden="true"
-        >{#if thisId}<BellRing size={20} />{:else}<BellOff size={20} />{/if}</span
-      >
+      <span class="ico" aria-hidden="true">
+        {#if thisId}<BellRing size={20} />{:else}<BellOff size={20} />{/if}
+      </span>
       <div class="this-text">
         <strong>{thisId ? t('push.this_on') : t('push.this_off')}</strong>
         <span class="muted small">{thisId ? t('push.this_on_body') : t('push.this_off_body')}</span>
@@ -169,8 +169,9 @@
               <span class="dev-name">
                 {s.label ?? s.endpoint_host}
                 {#if s.id === thisId}<Badge tone="accent">{t('push.this_browser')}</Badge>{/if}
-                {#if s.failure_count > 0}<Badge tone="warn">{t('push.failures', { count: s.failure_count })}</Badge
-                  >{/if}
+                {#if s.failure_count > 0}<Badge tone="warn">
+                    {t('push.failures', { count: s.failure_count })}
+                  </Badge>{/if}
               </span>
             {/if}
             <span class="muted small">

@@ -177,8 +177,9 @@
         <Button
           variant="primary"
           onclick={() => api.post('/inventory/scan', {}).then(() => toasts.info(t('inventory.scan_started')))}
-          >{t('inventory.scan')}</Button
         >
+          {t('inventory.scan')}
+        </Button>
         <Button href="/tools">{t('dashboard.see_tools')}</Button>
       {/snippet}
     </EmptyState>
@@ -206,11 +207,11 @@
             <tbody>
               {#each d.tools as tool (tool.id)}
                 <tr>
-                  <td data-label=""
-                    ><a href="/inventory?tool={tool.id}" class="primary-link"
-                      ><ToolChip tool={tool.id} muted={!tool.detected} /></a
-                    ></td
-                  >
+                  <td data-label="">
+                    <a href="/inventory?tool={tool.id}" class="primary-link">
+                      <ToolChip tool={tool.id} muted={!tool.detected} />
+                    </a>
+                  </td>
                   <td data-label={t('tools.version')}>
                     {#if !tool.detected}
                       <span class="muted small">{t('tools.not_detected')}</span>
@@ -218,9 +219,9 @@
                       <span class="ver">
                         <VersionText version={tool.installed_version} />
                         {#if tool.update_available}
-                          <a href="/tools" class="tool-update"
-                            >{t('dashboard.tool_update_to', { version: tool.latest_version ?? '' })}</a
-                          >
+                          <a href="/tools" class="tool-update">
+                            {t('dashboard.tool_update_to', { version: tool.latest_version ?? '' })}
+                          </a>
                         {/if}
                       </span>
                     {/if}
@@ -229,14 +230,14 @@
                   <td class="num-cell" data-label={t('common.plugins')}>{i18n.number(tool.counts.plugins)}</td>
                   <td class="num-cell" data-label={t('dashboard.local')}>{i18n.number(tool.counts.local)}</td>
                   <td class="num-cell" data-label={t('nav.updates')}>
-                    {#if tool.counts.updates}<a href="/updates?tool={tool.id}" class="warn-num"
-                        >{i18n.number(tool.counts.updates)}</a
-                      >{:else}<span class="muted">0</span>{/if}
+                    {#if tool.counts.updates}<a href="/updates?tool={tool.id}" class="warn-num">
+                        {i18n.number(tool.counts.updates)}
+                      </a>{:else}<span class="muted">0</span>{/if}
                   </td>
                   <td class="num-cell" data-label={t('dashboard.problems')}>
-                    {#if tool.counts.problems}<a href="/inventory?tool={tool.id}&flag=problems" class="danger-num"
-                        >{i18n.number(tool.counts.problems)}</a
-                      >{:else}<span class="muted">0</span>{/if}
+                    {#if tool.counts.problems}<a href="/inventory?tool={tool.id}&flag=problems" class="danger-num">
+                        {i18n.number(tool.counts.problems)}
+                      </a>{:else}<span class="muted">0</span>{/if}
                   </td>
                 </tr>
               {/each}
@@ -246,8 +247,9 @@
       </Panel>
 
       <Panel title={t('dashboard.notifications_title')} id="dash-notes" flush>
-        {#snippet actions()}<Button size="sm" variant="ghost" href="/notifications">{t('dashboard.see_all')}</Button
-          >{/snippet}
+        {#snippet actions()}<Button size="sm" variant="ghost" href="/notifications">
+            {t('dashboard.see_all')}
+          </Button>{/snippet}
         {#if d.recent_notifications.length === 0}
           <EmptyState compact title={t('dashboard.no_unread')} />
         {:else}
@@ -340,8 +342,9 @@
       </Panel>
 
       <Panel title={t('dashboard.recent_ops')} id="dash-ops" flush>
-        {#snippet actions()}<Button size="sm" variant="ghost" href="/history">{t('dashboard.see_all')}</Button
-          >{/snippet}
+        {#snippet actions()}<Button size="sm" variant="ghost" href="/history">
+            {t('dashboard.see_all')}
+          </Button>{/snippet}
         {#if d.recent_operations.length === 0}
           <EmptyState compact title={t('dashboard.no_ops')} />
         {:else}

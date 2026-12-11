@@ -23,9 +23,9 @@
       <circle cx="8" cy="8" r="5.5" class="ring dashed" />
     {/if}
   </svg>
-  {#if showLabel}<span class="lbl">{t(`compat.status.${status}`)}</span>{:else}<span class="sr-only"
-      >{t(`compat.status.${status}`)}</span
-    >{/if}
+  {#if showLabel}<span class="lbl">{t(`compat.status.${status}`)}</span>{:else}<span class="sr-only">
+      {t(`compat.status.${status}`)}
+    </span>{/if}
 </span>
 
 <style>

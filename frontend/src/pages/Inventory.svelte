@@ -333,8 +333,9 @@
   {:else if items.length === 0}
     {#if hasFilters}
       <EmptyState icon={SearchX} title={t('inventory.no_results')} body={t('inventory.no_results_body')}>
-        {#snippet actions()}<Button onclick={() => router.navigate('/inventory')}>{t('filters.clear')}</Button
-          >{/snippet}
+        {#snippet actions()}<Button onclick={() => router.navigate('/inventory')}>
+            {t('filters.clear')}
+          </Button>{/snippet}
       </EmptyState>
     {:else}
       <EmptyState icon={PackageOpen} title={t('inventory.empty')} body={t('inventory.empty_body')}>
@@ -385,9 +386,9 @@
                 {#if g.description}<span class="sub" title={g.description}>{g.description}</span>{/if}
               </td>
               <td data-label={t('common.tools')}>
-                <span class="chips"
-                  >{#each g.tools as tool (tool)}<ToolChip {tool} compact />{/each}</span
-                >
+                <span class="chips">
+                  {#each g.tools as tool (tool)}<ToolChip {tool} compact />{/each}
+                </span>
               </td>
               <td data-label={t('common.scope')} class="nowrap small">
                 {#if g.stats.globals}{t('inventory.n_global', { count: g.stats.globals })}{/if}
@@ -397,23 +398,23 @@
               <td data-label={t('common.version')}>
                 {#if versions.length === 0}<span class="muted small">—</span>
                 {:else if versions.length === 1}<VersionText version={versions[0]} />
-                {:else}<span class="small warn-text" title={versions.join(', ')}
-                    >{t('inventory.n_versions', { count: versions.length })}</span
-                  >{/if}
+                {:else}<span class="small warn-text" title={versions.join(', ')}>
+                    {t('inventory.n_versions', { count: versions.length })}
+                  </span>{/if}
               </td>
               <td data-label={t('common.update')}>
-                {#if g.stats.updates}<Badge tone="warn" icon={ArrowUpCircle}
-                    >{t('inventory.n_updates', { count: g.stats.updates })}</Badge
-                  >
+                {#if g.stats.updates}<Badge tone="warn" icon={ArrowUpCircle}>
+                    {t('inventory.n_updates', { count: g.stats.updates })}
+                  </Badge>
                 {:else if g.stats.pinned_newer}<Badge tone="outline">{t('updates.status.pinned_newer')}</Badge>
                 {:else}<span class="muted small">—</span>{/if}
               </td>
               <td data-label={t('common.notes')}>
                 <span class="flags">
                   {#if g.flags.problem}<Badge tone="danger">{t('flags.problem')}</Badge>{/if}
-                  {#if g.stats.disabled}<Badge tone="neutral"
-                      >{t('inventory.n_disabled', { count: g.stats.disabled })}</Badge
-                    >{/if}
+                  {#if g.stats.disabled}<Badge tone="neutral">
+                      {t('inventory.n_disabled', { count: g.stats.disabled })}
+                    </Badge>{/if}
                   {#if g.flags.version_conflict}<Badge tone="warn">{t('flags.conflict')}</Badge>{/if}
                   {#if g.flags.modified}<Badge tone="warn">{t('flags.modified')}</Badge>{/if}
                   {#if g.flags.duplicate}<Badge tone="outline">{t('flags.duplicate')}</Badge>{/if}
@@ -467,22 +468,22 @@
                 <span class="sub"><PathText path={inst.path} truncate /></span>
               </td>
               <td data-label={t('common.tool')}><ToolChip tool={inst.tool} /></td>
-              <td data-label={t('common.scope')}
-                ><ScopeTag scope={inst.scope} project={inst.project_name} projectId={inst.project_id} /></td
-              >
-              <td data-label={t('common.version')}
-                ><VersionText version={inst.version} commit={inst.source.commit} /></td
-              >
+              <td data-label={t('common.scope')}>
+                <ScopeTag scope={inst.scope} project={inst.project_name} projectId={inst.project_id} />
+              </td>
+              <td data-label={t('common.version')}>
+                <VersionText version={inst.version} commit={inst.source.commit} />
+              </td>
               <td data-label={t('common.status')}><StatusTag status={inst.status} detail={inst.status_detail} /></td>
               <td data-label={t('common.update')}><UpdateTag update={inst.update} compact /></td>
-              <td data-label={t('inventory.installed_at')} class="small"
-                ><DateValue
+              <td data-label={t('inventory.installed_at')} class="small">
+                <DateValue
                   iso={inst.installed_at}
                   confidence={inst.installed_at_confidence}
                   source={inst.installed_at_source}
                   mode="date"
-                /></td
-              >
+                />
+              </td>
             </tr>
           {/each}
         </tbody>
@@ -501,11 +502,11 @@
         <tbody>
           {#each matrix as row (row.id)}
             <tr>
-              <th scope="row"
-                ><a class="primary-link" href="/integrations/{row.id}?tab=compatibility"
-                  >{row.display_name ?? row.name}</a
-                > <span class="kind">{t(`kinds.${row.kind}`)}</span></th
-              >
+              <th scope="row">
+                <a class="primary-link" href="/integrations/{row.id}?tab=compatibility">
+                  {row.display_name ?? row.name}
+                </a> <span class="kind">{t(`kinds.${row.kind}`)}</span>
+              </th>
               {#each TOOL_IDS as tool (tool)}
                 {@const c = row.compatibility[tool as ToolId]}
                 <td class="mcol">
@@ -513,8 +514,10 @@
                     {#if c}<CompatGlyph status={c.status} />{:else}<CompatGlyph status="unverified" />{/if}
                     {#if row.tools.includes(tool as ToolId)}<span
                         class="installed"
-                        title={t('inventory.installed_here')}>{t('inventory.installed_short')}</span
-                      >{/if}
+                        title={t('inventory.installed_here')}
+                      >
+                        {t('inventory.installed_short')}
+                      </span>{/if}
                     {#if c?.origin === 'user'}<span class="tested" title={t('compat.user_tested')}>✎</span>{/if}
                   </span>
                 </td>
@@ -546,18 +549,18 @@
 </div>
 
 <BulkBar count={selected.size} onclear={() => (selected = new Set())}>
-  <Button size="sm" variant="ghost" icon={ArrowUpCircle} disabled={!updatable.length} onclick={startUpdate}
-    >{t('bulk.update', { count: updatable.length })}</Button
-  >
-  <Button size="sm" variant="ghost" icon={Power} disabled={!enablable.length} onclick={() => startToggle(true)}
-    >{t('bulk.enable', { count: enablable.length })}</Button
-  >
-  <Button size="sm" variant="ghost" icon={PowerOff} disabled={!disablable.length} onclick={() => startToggle(false)}
-    >{t('bulk.disable', { count: disablable.length })}</Button
-  >
-  <Button size="sm" variant="ghost" icon={Trash2} disabled={!removable.length} onclick={startRemove}
-    >{t('bulk.remove', { count: removable.length })}</Button
-  >
+  <Button size="sm" variant="ghost" icon={ArrowUpCircle} disabled={!updatable.length} onclick={startUpdate}>
+    {t('bulk.update', { count: updatable.length })}
+  </Button>
+  <Button size="sm" variant="ghost" icon={Power} disabled={!enablable.length} onclick={() => startToggle(true)}>
+    {t('bulk.enable', { count: enablable.length })}
+  </Button>
+  <Button size="sm" variant="ghost" icon={PowerOff} disabled={!disablable.length} onclick={() => startToggle(false)}>
+    {t('bulk.disable', { count: disablable.length })}
+  </Button>
+  <Button size="sm" variant="ghost" icon={Trash2} disabled={!removable.length} onclick={startRemove}>
+    {t('bulk.remove', { count: removable.length })}
+  </Button>
 </BulkBar>
 
 {#if updateOpen}<UpdateFlow bind:open={updateOpen} installationIds={flowIds} ondone={done} />{/if}

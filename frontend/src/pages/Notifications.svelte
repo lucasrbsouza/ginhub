@@ -233,9 +233,9 @@
 
 <PageHeader title={t('notifications.title')} description={t('notifications.description')}>
   {#snippet actions()}
-    <Button icon={CheckCheck} loading={markingAll} disabled={app.unread === 0} onclick={readAll}
-      >{t('notifications.read_all')}</Button
-    >
+    <Button icon={CheckCheck} loading={markingAll} disabled={app.unread === 0} onclick={readAll}>
+      {t('notifications.read_all')}
+    </Button>
     <Button variant="ghost" href="/settings#notifications">{t('notifications.preferences')}</Button>
   {/snippet}
 </PageHeader>
@@ -323,14 +323,14 @@
           <li class:archived={!!n.archived_at}>
             <NotificationRow notification={n} onopen={open}>
               {#snippet lead()}
-                <span class="lead"
-                  ><Checkbox
+                <span class="lead">
+                  <Checkbox
                     hideLabel
                     label={t('bulk.select_item', { name: notificationTitle(n) })}
                     checked={selected.has(n.id)}
                     onchange={(e) => toggle(n.id, (e.currentTarget as HTMLInputElement).checked)}
-                  /></span
-                >
+                  />
+                </span>
               {/snippet}
               {#snippet actions()}
                 <Menu items={menuFor(n)} label={t('notifications.actions')}>
@@ -362,21 +362,21 @@
 </div>
 
 <BulkBar count={selected.size} onclear={() => (selected = new Set())}>
-  <Button size="sm" variant="ghost" icon={Eye} onclick={() => act([...selected], 'read')}
-    >{t('notifications.mark_read')}</Button
-  >
+  <Button size="sm" variant="ghost" icon={Eye} onclick={() => act([...selected], 'read')}>
+    {t('notifications.mark_read')}
+  </Button>
   {#if status === 'archived'}
-    <Button size="sm" variant="ghost" icon={ArchiveRestore} onclick={() => act([...selected], 'unarchive')}
-      >{t('notifications.unarchive')}</Button
-    >
+    <Button size="sm" variant="ghost" icon={ArchiveRestore} onclick={() => act([...selected], 'unarchive')}>
+      {t('notifications.unarchive')}
+    </Button>
   {:else}
-    <Button size="sm" variant="ghost" icon={Archive} onclick={() => act([...selected], 'archive')}
-      >{t('notifications.archive')}</Button
-    >
+    <Button size="sm" variant="ghost" icon={Archive} onclick={() => act([...selected], 'archive')}>
+      {t('notifications.archive')}
+    </Button>
   {/if}
-  <Button size="sm" variant="ghost" icon={X} onclick={() => act([...selected], 'dismiss')}
-    >{t('notifications.dismiss')}</Button
-  >
+  <Button size="sm" variant="ghost" icon={X} onclick={() => act([...selected], 'dismiss')}>
+    {t('notifications.dismiss')}
+  </Button>
 </BulkBar>
 
 <Modal bind:open={detailOpen} variant="drawer" size="md" title={detail ? notificationTitle(detail) : ''}>
@@ -399,8 +399,9 @@
       <dl class="facts">
         {#if d.integration_name}<dt>{t('notifications.integration')}</dt>
           <dd>
-            {#if d.integration_id}<a href="/integrations/{d.integration_id}">{d.integration_name}</a
-              >{:else}{d.integration_name}{/if}
+            {#if d.integration_id}<a href="/integrations/{d.integration_id}">
+                {d.integration_name}
+              </a>{:else}{d.integration_name}{/if}
           </dd>{/if}
         {#if d.project_name}<dt>{t('common.project')}</dt>
           <dd>{d.project_name}</dd>{/if}
@@ -416,8 +417,9 @@
               href={safeHref(d.source_url)}
               target="_blank"
               rel="noopener noreferrer"
-              ><ExternalLink size={13} aria-hidden="true" /><span class="sr-only">{t('common.open_link')}</span></a
-            >{/if}
+            >
+              <ExternalLink size={13} aria-hidden="true" /><span class="sr-only">{t('common.open_link')}</span>
+            </a>{/if}
         </dd>
         <dt>{t('notifications.delivery')}</dt>
         <dd>
@@ -444,19 +446,20 @@
       >
         {d.archived_at ? t('notifications.unarchive') : t('notifications.archive')}
       </Button>
-      {#if d.push_eligible}<Button variant="ghost" icon={Send} loading={resending} onclick={() => resend(d)}
-          >{t('notifications.resend')}</Button
-        >{/if}
-      {#if detailUrl && !notificationRoute(d)}<Button icon={ExternalLink} href={detailUrl} external
-          >{t('notifications.open_source')}</Button
-        >{/if}
+      {#if d.push_eligible}<Button variant="ghost" icon={Send} loading={resending} onclick={() => resend(d)}>
+          {t('notifications.resend')}
+        </Button>{/if}
+      {#if detailUrl && !notificationRoute(d)}<Button icon={ExternalLink} href={detailUrl} external>
+          {t('notifications.open_source')}
+        </Button>{/if}
       {#if notificationRoute(d)}
         <Button
           variant="primary"
           icon={BellRing}
           onclick={() => ((detailOpen = false), router.navigate(notificationRoute(d)!))}
-          >{t(`notifications.go.${d.action?.kind ?? 'details'}`)}</Button
         >
+          {t(`notifications.go.${d.action?.kind ?? 'details'}`)}
+        </Button>
       {/if}
     {/if}
   {/snippet}

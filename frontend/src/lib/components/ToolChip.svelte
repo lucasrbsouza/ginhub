@@ -13,8 +13,9 @@
 
 <span class="chip" class:compact class:muted title={compact ? t(`tools.${tool}`) : undefined}>
   <span class="mono-mark" style:--tool="var(--c-tool-{tool})" aria-hidden="true">{MONO[tool]}</span>
-  {#if compact}<span class="sr-only">{t(`tools.${tool}`)}</span>{:else}<span class="name">{t(`tools.${tool}`)}</span
-    >{/if}
+  {#if compact}<span class="sr-only">{t(`tools.${tool}`)}</span>{:else}<span class="name">
+      {t(`tools.${tool}`)}
+    </span>{/if}
 </span>
 
 <style>

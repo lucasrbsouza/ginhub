@@ -140,16 +140,18 @@
           <li>
             <OperationRow operation={op}>
               {#snippet actions()}
-                <Button size="sm" variant="ghost" icon={Info} onclick={() => ((detail = op), (detailOpen = true))}
-                  >{t('history.details')}</Button
-                >
+                <Button size="sm" variant="ghost" icon={Info} onclick={() => ((detail = op), (detailOpen = true))}>
+                  {t('history.details')}
+                </Button>
                 {#if canRollback(op)}
                   <Button
                     size="sm"
                     variant="ghost"
                     icon={Undo2}
-                    onclick={() => ((rollbackOp = op.id), (rollbackOpen = true))}>{t('history.rollback')}</Button
+                    onclick={() => ((rollbackOp = op.id), (rollbackOpen = true))}
                   >
+                    {t('history.rollback')}
+                  </Button>
                 {/if}
               {/snippet}
             </OperationRow>
@@ -188,17 +190,17 @@
         <tbody>
           {#each backups.data.items as b (b.id)}
             <tr>
-              <td data-label=""
-                ><PathText path={b.original_path} />{#if b.config_files.length}<span class="sub"
-                    >{t('history.config_files', { count: b.config_files.length })}</span
-                  >{/if}</td
-              >
-              <td data-label={t('common.tool')}
-                >{#if b.tool}<ToolChip tool={b.tool} compact />{:else}—{/if}</td
-              >
-              <td data-label={t('history.size')} class="small"
-                >{t('install.files', { count: b.file_count, size: bytes(b.size_bytes, i18n.locale) })}</td
-              >
+              <td data-label="">
+                <PathText path={b.original_path} />{#if b.config_files.length}<span class="sub">
+                    {t('history.config_files', { count: b.config_files.length })}
+                  </span>{/if}
+              </td>
+              <td data-label={t('common.tool')}>
+                {#if b.tool}<ToolChip tool={b.tool} compact />{:else}—{/if}
+              </td>
+              <td data-label={t('history.size')} class="small">
+                {t('install.files', { count: b.file_count, size: bytes(b.size_bytes, i18n.locale) })}
+              </td>
               <td data-label={t('history.created')} class="small"><DateValue iso={b.created_at} /></td>
               <td data-label={t('common.status')}>
                 {#if b.restored_at}<Badge tone="neutral">{t('history.restored')}</Badge>
@@ -266,8 +268,9 @@
         variant="primary"
         icon={Undo2}
         onclick={() => detail && ((detailOpen = false), (rollbackOp = detail.id), (rollbackOpen = true))}
-        >{t('history.rollback')}</Button
       >
+        {t('history.rollback')}
+      </Button>
     {/if}
   {/snippet}
 </Modal>

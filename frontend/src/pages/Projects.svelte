@@ -144,13 +144,15 @@
                   </td>
                   <td data-label={t('projects.integrations')} class="small">
                     {#if p.installations}{t('tools.counts', { skills: p.skills, plugins: p.plugins })}{:else}<span
-                        class="muted">{t('projects.none_found')}</span
-                      >{/if}
+                        class="muted"
+                      >
+                        {t('projects.none_found')}
+                      </span>{/if}
                   </td>
                   <td data-label={t('common.update')} class="small">
-                    {#if p.updates_available}<a href="/updates?project_id={p.id}" class="warn-text"
-                        >{t('inventory.n_updates', { count: p.updates_available })}</a
-                      >{:else}<span class="muted">—</span>{/if}
+                    {#if p.updates_available}<a href="/updates?project_id={p.id}" class="warn-text">
+                        {t('inventory.n_updates', { count: p.updates_available })}
+                      </a>{:else}<span class="muted">—</span>{/if}
                   </td>
                   <td data-label={t('projects.last_scan')} class="small"><DateValue iso={p.last_scanned_at} /></td>
                   <td class="col-actions" data-label="">
@@ -195,8 +197,10 @@
             size="sm"
             icon={FolderSearch}
             disabled={roots.length === 0}
-            onclick={() => ((showSuggestions = true), sug.reload())}>{t('projects.find')}</Button
+            onclick={() => ((showSuggestions = true), sug.reload())}
           >
+            {t('projects.find')}
+          </Button>
         {/if}
       {/snippet}
       {#if showSuggestions}
@@ -211,12 +215,12 @@
             {#each sug.data.items as s (s.path)}
               <li>
                 <span class="s-main"><strong>{s.name}</strong> <PathText path={s.path} /></span>
-                <span class="markers"
-                  >{#each s.markers as m (m)}<code>{m}</code>{/each}</span
-                >
-                <Button size="sm" icon={Plus} disabled={adding} onclick={() => add(undefined, s)}
-                  >{t('projects.monitor')}</Button
-                >
+                <span class="markers">
+                  {#each s.markers as m (m)}<code>{m}</code>{/each}
+                </span>
+                <Button size="sm" icon={Plus} disabled={adding} onclick={() => add(undefined, s)}>
+                  {t('projects.monitor')}
+                </Button>
               </li>
             {/each}
           </ul>

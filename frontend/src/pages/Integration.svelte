@@ -216,22 +216,22 @@
       <div class="meta">
         <Badge tone="outline">{t(`kinds.${g.kind}`)}</Badge>
         {#each g.tools as tool (tool)}<ToolChip {tool} />{/each}
-        {#if g.flags.update_available}<Badge tone="warn" icon={ArrowUpCircle}
-            >{t('inventory.n_updates', { count: g.stats.updates })}</Badge
-          >{/if}
+        {#if g.flags.update_available}<Badge tone="warn" icon={ArrowUpCircle}>
+            {t('inventory.n_updates', { count: g.stats.updates })}
+          </Badge>{/if}
         {#if g.flags.problem}<Badge tone="danger">{t('flags.problem')}</Badge>{/if}
       </div>
     {/snippet}
     {#snippet actions()}
-      <Button icon={RefreshCw} loading={checking} onclick={checkUpdates} disabled={!repo}
-        >{t('integration.check')}</Button
-      >
-      {#if updatableIds.length}<Button variant="primary" icon={ArrowUpCircle} onclick={() => update(updatableIds)}
-          >{t('integration.update_all', { count: updatableIds.length })}</Button
-        >{/if}
-      {#if removableIds.length}<Button variant="danger-ghost" icon={Trash2} onclick={() => remove(removableIds)}
-          >{t('integration.remove_all')}</Button
-        >{/if}
+      <Button icon={RefreshCw} loading={checking} onclick={checkUpdates} disabled={!repo}>
+        {t('integration.check')}
+      </Button>
+      {#if updatableIds.length}<Button variant="primary" icon={ArrowUpCircle} onclick={() => update(updatableIds)}>
+          {t('integration.update_all', { count: updatableIds.length })}
+        </Button>{/if}
+      {#if removableIds.length}<Button variant="danger-ghost" icon={Trash2} onclick={() => remove(removableIds)}>
+          {t('integration.remove_all')}
+        </Button>{/if}
     {/snippet}
   </PageHeader>
 
@@ -257,9 +257,9 @@
             <dt>{t('integration.repository')}</dt>
             <dd>
               {#if repo}
-                {#if repoHref(repo)}<a href={repoHref(repo)} target="_blank" rel="noopener noreferrer" class="ext"
-                    >{repoLabel(repo)}<ExternalLink size={13} aria-hidden="true" /></a
-                  >
+                {#if repoHref(repo)}<a href={repoHref(repo)} target="_blank" rel="noopener noreferrer" class="ext">
+                    {repoLabel(repo)}<ExternalLink size={13} aria-hidden="true" />
+                  </a>
                 {:else}<code>{repoLabel(repo)}</code>{/if}
               {:else}<span class="muted">{t('integration.no_repository')}</span>{/if}
             </dd>
@@ -293,8 +293,7 @@
             {#if g.flags.unknown_source}<li>{t('integration.finding.unknown_source')}</li>{/if}
             {#if g.stats.globals && g.stats.locals}<li>{t('integration.finding.global_and_local')}</li>{/if}
             {#if g.stats.managed}<li>{t('integration.finding.managed', { count: g.stats.managed })}</li>{/if}
-            {#if !g.flags.duplicate && !g.flags.version_conflict && !g.flags.modified && !g.flags.problem && !g.flags.unknown_source}<li
-              >
+            {#if !g.flags.duplicate && !g.flags.version_conflict && !g.flags.modified && !g.flags.problem && !g.flags.unknown_source}<li>
                 {t('integration.finding.none')}
               </li>{/if}
           </ul>
@@ -356,8 +355,10 @@
                             href={ev.source}
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="ev-src">{ev.source}</a
-                          >{:else}<span class="ev-src">{ev.source}</span>{/if}
+                            class="ev-src"
+                          >
+                            {ev.source}
+                          </a>{:else}<span class="ev-src">{ev.source}</span>{/if}
                       {/if}
                     </li>
                   {/each}
@@ -381,14 +382,18 @@
                     size="sm"
                     icon={ThumbsUp}
                     loading={savingCompat === tool}
-                    onclick={() => recordTest(tool, true)}>{t('compat.works_btn')}</Button
+                    onclick={() => recordTest(tool, true)}
                   >
+                    {t('compat.works_btn')}
+                  </Button>
                   <Button
                     size="sm"
                     icon={ThumbsDown}
                     loading={savingCompat === tool}
-                    onclick={() => recordTest(tool, false)}>{t('compat.fails_btn')}</Button
+                    onclick={() => recordTest(tool, false)}
                   >
+                    {t('compat.fails_btn')}
+                  </Button>
                   {#if c.origin === 'user'}<IconButton
                       size="sm"
                       icon={Eraser}
@@ -491,8 +496,7 @@
                   {#if td.compatibility && (td.compatibility.details.not_working.length || td.compatibility.details.unavailable.length || td.compatibility.details.adaptations.length)}
                     <h3>{t('docs.limitations')}</h3>
                     <ul>
-                      {#each [...td.compatibility.details.not_working, ...td.compatibility.details.unavailable, ...td.compatibility.details.adaptations] as l, i (i)}<li
-                        >
+                      {#each [...td.compatibility.details.not_working, ...td.compatibility.details.unavailable, ...td.compatibility.details.adaptations] as l, i (i)}<li>
                           {serverText(l)}
                         </li>{/each}
                     </ul>
@@ -505,8 +509,9 @@
                         <span class="cap-op">{t(`docs.op.${cap.operation}`)}</span>
                         <Badge
                           tone={cap.mechanism === 'hub' ? 'ok' : cap.mechanism === 'command' ? 'accent' : 'neutral'}
-                          >{t(`mechanism.${cap.mechanism}`)}</Badge
                         >
+                          {t(`mechanism.${cap.mechanism}`)}
+                        </Badge>
                       </li>
                     {/each}
                   </ul>
@@ -529,8 +534,9 @@
                   {#if td.usage?.sources.length}
                     <p class="small muted sources">
                       {t('docs.official_sources')}
-                      {#each td.usage.sources as s (s)}<a href={s} target="_blank" rel="noopener noreferrer">{s}</a
-                        >{/each}
+                      {#each td.usage.sources as s (s)}<a href={s} target="_blank" rel="noopener noreferrer">
+                          {s}
+                        </a>{/each}
                     </p>
                   {/if}
                 </div>
@@ -554,8 +560,10 @@
                         size="sm"
                         variant="ghost"
                         icon={Undo2}
-                        onclick={() => ((rollbackOp = op.id), (rollbackOpen = true))}>{t('history.rollback')}</Button
+                        onclick={() => ((rollbackOp = op.id), (rollbackOpen = true))}
                       >
+                        {t('history.rollback')}
+                      </Button>
                     {/if}
                   {/snippet}
                 </OperationRow>
@@ -588,14 +596,14 @@
                 <ToolChip tool={inst.tool} />
                 <span class="sub"><PathText path={inst.path} truncate /></span>
               </td>
-              <td data-label={t('common.scope')}
-                ><ScopeTag scope={inst.scope} project={inst.project_name} projectId={inst.project_id} /></td
-              >
+              <td data-label={t('common.scope')}>
+                <ScopeTag scope={inst.scope} project={inst.project_name} projectId={inst.project_id} />
+              </td>
               <td data-label={t('common.version')}>
                 <VersionText version={inst.version} commit={inst.source.commit} />
-                {#if inst.pinned}<span class="pinned" title={t('integration.pinned_hint')}
-                    >{t('integration.pinned')}</span
-                  >{/if}
+                {#if inst.pinned}<span class="pinned" title={t('integration.pinned_hint')}>
+                    {t('integration.pinned')}
+                  </span>{/if}
               </td>
               <td data-label={t('common.status')}>
                 <StatusTag status={inst.status} detail={inst.status_detail} />
@@ -665,14 +673,14 @@
         <dt>{t('common.version')}</dt>
         <dd>
           <VersionText version={i.version} />{#if i.version_source}<span class="small muted">
-              — {i.version_source}</span
-            >{/if}
+              — {i.version_source}
+            </span>{/if}
         </dd>
         <dt>{t('integration.repository')}</dt>
         <dd>
-          {#if i.source.url}<code class="break">{i.source.url}</code>{:else}<span class="muted"
-              >{t('integration.no_repository')}</span
-            >{/if}
+          {#if i.source.url}<code class="break">{i.source.url}</code>{:else}<span class="muted">
+              {t('integration.no_repository')}
+            </span>{/if}
         </dd>
         {#if i.source.ref}<dt>{t('integration.ref')}</dt>
           <dd><code>{i.source.ref}</code> ({t(`refkinds.${i.source.ref_kind ?? 'default'}`)})</dd>{/if}

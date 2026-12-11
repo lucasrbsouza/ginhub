@@ -88,9 +88,9 @@
             <item.icon size={18} aria-hidden="true" />
             <span class="label">{item.label}</span>
             {#if item.count}
-              <span class="count tone-{item.tone} num" aria-label={t('nav.count', { count: item.count })}
-                >{i18n.number(item.count)}</span
-              >
+              <span class="count tone-{item.tone} num" aria-label={t('nav.count', { count: item.count })}>
+                {i18n.number(item.count)}
+              </span>
             {/if}
           </a>
         </li>

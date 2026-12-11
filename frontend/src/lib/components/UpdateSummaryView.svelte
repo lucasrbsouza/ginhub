@@ -31,9 +31,10 @@
         {#if summary.release.published_at}<span class="when">{i18n.date(summary.release.published_at)}</span>{/if}
       </h3>
       {#if summary.release.notes}<div class="scroll"><Markdown source={summary.release.notes} shift={2} /></div>{/if}
-      {#if releaseUrl}<a href={releaseUrl} target="_blank" rel="noopener noreferrer" class="ext"
-          >{t('updates.open_release')} <ExternalLink size={13} aria-hidden="true" /></a
-        >{/if}
+      {#if releaseUrl}<a href={releaseUrl} target="_blank" rel="noopener noreferrer" class="ext">
+          {t('updates.open_release')}
+          <ExternalLink size={13} aria-hidden="true" />
+        </a>{/if}
     </section>
   {/if}
 
@@ -43,9 +44,9 @@
       <ul class="commits">
         {#each summary.commits.slice(0, 30) as c (c.sha)}
           <li>
-            <code>{shortSha(c.sha)}</code> <span>{c.subject}</span>{#if c.date}<span class="when"
-                >{i18n.date(c.date)}</span
-              >{/if}
+            <code>{shortSha(c.sha)}</code> <span>{c.subject}</span>{#if c.date}<span class="when">
+                {i18n.date(c.date)}
+              </span>{/if}
           </li>
         {/each}
       </ul>
@@ -70,9 +71,10 @@
     />
   {/if}
 
-  {#if compare}<a href={compare} target="_blank" rel="noopener noreferrer" class="ext"
-      >{t('updates.compare')} <ExternalLink size={13} aria-hidden="true" /></a
-    >{/if}
+  {#if compare}<a href={compare} target="_blank" rel="noopener noreferrer" class="ext">
+      {t('updates.compare')}
+      <ExternalLink size={13} aria-hidden="true" />
+    </a>{/if}
 
   {#if !summary.release && !summary.commits?.length && !summary.changelog && !summary.note}
     <p class="muted">{t('updates.no_summary')}</p>

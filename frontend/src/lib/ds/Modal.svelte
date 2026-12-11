@@ -74,9 +74,9 @@
           {#if description}<p class="desc">{description}</p>{/if}
         </div>
         {#if dismissible}
-          <button type="button" class="close" aria-label={t('common.close')} onclick={close}
-            ><X size={18} aria-hidden="true" /></button
-          >
+          <button type="button" class="close" aria-label={t('common.close')} onclick={close}>
+            <X size={18} aria-hidden="true" />
+          </button>
         {/if}
       </header>
       <div class="body">

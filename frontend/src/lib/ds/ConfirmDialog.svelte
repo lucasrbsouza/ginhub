@@ -38,10 +38,12 @@
       onclick={() => {
         open = false;
         oncancel?.();
-      }}>{t('common.cancel')}</Button
+      }}
     >
-    <Button variant={tone === 'danger' ? 'danger' : 'primary'} loading={busy} onclick={() => onconfirm()}
-      >{confirmLabel}</Button
-    >
+      {t('common.cancel')}
+    </Button>
+    <Button variant={tone === 'danger' ? 'danger' : 'primary'} loading={busy} onclick={() => onconfirm()}>
+      {confirmLabel}
+    </Button>
   {/snippet}
 </Modal>
