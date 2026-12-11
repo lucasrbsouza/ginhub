@@ -11,8 +11,9 @@
     {:else if priority === 'medium'}<circle cx="6" cy="6" r="4.5" />
     {:else}<circle cx="6" cy="6" r="3.8" class="hollow" />{/if}
   </svg>
-  {#if showLabel}<span>{t(`priority.${priority}`)}</span>{:else}<span class="sr-only">{t(`priority.${priority}`)}</span
-    >{/if}
+  {#if showLabel}<span>{t(`priority.${priority}`)}</span>{:else}<span class="sr-only">
+      {t(`priority.${priority}`)}
+    </span>{/if}
 </span>
 
 <style>

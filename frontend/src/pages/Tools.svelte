@@ -104,34 +104,38 @@
               <td data-label=""><a class="primary-link" href="/tools?tool={x.id}"><ToolChip tool={x.id} /></a></td>
               <td data-label={t('tools.installed')}>
                 {#if x.installed_version}<span class="mono">{x.installed_version}</span>{:else}<span
-                    class="muted unknown">{t('common.unknown')}</span
-                  >{/if}
+                    class="muted unknown"
+                  >
+                    {t('common.unknown')}
+                  </span>{/if}
               </td>
               <td data-label={t('tools.latest')}>
                 {#if x.latest_version}<span class="mono">{x.latest_version}</span>{:else if x.latest_check_error}<span
                     class="small danger-text"
-                    title={x.latest_check_error}>{t('tools.check_error')}</span
-                  >{:else}<span class="muted">—</span>{/if}
+                    title={x.latest_check_error}
+                  >
+                    {t('tools.check_error')}
+                  </span>{:else}<span class="muted">—</span>{/if}
               </td>
               <td data-label={t('common.status')}>
                 {#if st === 'update'}<Badge tone="warn" icon={ArrowUpCircle}>{t('tools.state.update')}</Badge>
                 {:else if st === 'current'}<Badge tone="ok" icon={CheckCircle2}>{t('tools.state.current')}</Badge>
-                {:else if st === 'not_detected'}<Badge tone="neutral" icon={CircleSlash}
-                    >{t('tools.state.not_detected')}</Badge
-                  >
+                {:else if st === 'not_detected'}<Badge tone="neutral" icon={CircleSlash}>
+                    {t('tools.state.not_detected')}
+                  </Badge>
                 {:else if st === 'unknown'}<Badge tone="outline" icon={CircleAlert}>{t('tools.state.unknown')}</Badge>
                 {:else}<Badge tone="outline">{t('tools.state.no_source')}</Badge>{/if}
               </td>
               <td data-label={t('tools.integrations')} class="small">
-                <a href="/inventory?tool={x.id}"
-                  >{t('tools.counts', { skills: x.counts.skills, plugins: x.counts.plugins })}</a
-                >
+                <a href="/inventory?tool={x.id}">
+                  {t('tools.counts', { skills: x.counts.skills, plugins: x.counts.plugins })}
+                </a>
                 {#if x.counts.updates}<span class="warn-text">
-                    · {t('inventory.n_updates', { count: x.counts.updates })}</span
-                  >{/if}
+                    · {t('inventory.n_updates', { count: x.counts.updates })}
+                  </span>{/if}
                 {#if x.counts.problems}<span class="danger-text">
-                    · {t('dashboard.attention.problems', { count: x.counts.problems })}</span
-                  >{/if}
+                    · {t('dashboard.attention.problems', { count: x.counts.problems })}
+                  </span>{/if}
               </td>
               <td data-label={t('tools.checked')} class="small"><DateValue iso={x.latest_checked_at} /></td>
             </tr>
@@ -170,18 +174,19 @@
             <dl class="facts">
               <dt>{t('tools.installed')}</dt>
               <dd>
-                {#if x.installed_version}<span class="mono">{x.installed_version}</span>{:else}<span class="muted"
-                    >{t('common.unknown')}</span
-                  >{/if}
+                {#if x.installed_version}<span class="mono">{x.installed_version}</span>{:else}<span class="muted">
+                    {t('common.unknown')}
+                  </span>{/if}
                 {#if x.version_source}<span class="src">{t('tools.from', { source: x.version_source })}</span>{/if}
               </dd>
               <dt>{t('tools.latest')}</dt>
               <dd>
-                {#if x.latest_version}<span class="mono">{x.latest_version}</span>{:else}<span class="muted">—</span
-                  >{/if}
-                {#if x.latest_version_source}<span class="src"
-                    >{t('tools.from', { source: x.latest_version_source })}</span
-                  >{/if}
+                {#if x.latest_version}<span class="mono">{x.latest_version}</span>{:else}<span class="muted">
+                    —
+                  </span>{/if}
+                {#if x.latest_version_source}<span class="src">
+                    {t('tools.from', { source: x.latest_version_source })}
+                  </span>{/if}
                 {#if x.latest_check_error}<span class="src danger-text">{serverText(x.latest_check_error)}</span>{/if}
               </dd>
               <dt>{t('tools.checked')}</dt>
@@ -196,13 +201,19 @@
               {#if x.release_notes_url && safeHref(x.release_notes_url)}<a
                   href={safeHref(x.release_notes_url)}
                   target="_blank"
-                  rel="noopener noreferrer">{t('tools.release_notes')} <ExternalLink size={13} aria-hidden="true" /></a
-                >{/if}
+                  rel="noopener noreferrer"
+                >
+                  {t('tools.release_notes')}
+                  <ExternalLink size={13} aria-hidden="true" />
+                </a>{/if}
               {#if x.docs_url && safeHref(x.docs_url)}<a
                   href={safeHref(x.docs_url)}
                   target="_blank"
-                  rel="noopener noreferrer">{t('tools.official_docs')} <ExternalLink size={13} aria-hidden="true" /></a
-                >{/if}
+                  rel="noopener noreferrer"
+                >
+                  {t('tools.official_docs')}
+                  <ExternalLink size={13} aria-hidden="true" />
+                </a>{/if}
             </div>
           </section>
 
@@ -261,12 +272,12 @@
                       {@const c = cap(x, k, op)}
                       <td>
                         {#if c}
-                          <Badge tone={c.mechanism === 'hub' ? 'ok' : c.mechanism === 'command' ? 'accent' : 'neutral'}
-                            >{t(`mechanism.${c.mechanism}`)}</Badge
-                          >
-                          {#if i18n.has(`capabilities.${c.note}`)}<span class="cap-note"
-                              >{t(`capabilities.${c.note}`)}</span
-                            >{/if}
+                          <Badge tone={c.mechanism === 'hub' ? 'ok' : c.mechanism === 'command' ? 'accent' : 'neutral'}>
+                            {t(`mechanism.${c.mechanism}`)}
+                          </Badge>
+                          {#if i18n.has(`capabilities.${c.note}`)}<span class="cap-note">
+                              {t(`capabilities.${c.note}`)}
+                            </span>{/if}
                         {:else}<span class="muted">—</span>{/if}
                       </td>
                     {/each}

@@ -58,9 +58,9 @@
 
 <header class="top">
   <div class="left">
-    <span class="menu-btn"
-      ><IconButton icon={MenuIcon} label={t('nav.open_menu')} onclick={onmenu} tooltip={false} /></span
-    >
+    <span class="menu-btn">
+      <IconButton icon={MenuIcon} label={t('nav.open_menu')} onclick={onmenu} tooltip={false} />
+    </span>
     <form
       class="search"
       role="search"

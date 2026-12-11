@@ -220,9 +220,9 @@
       <div class="rows">
         <div class="setting">
           <div class="s-text">
-            <span class="s-label" id="lbl-theme">{t('settings.theme')}</span><span class="s-help"
-              >{t('settings.theme_help')}</span
-            >
+            <span class="s-label" id="lbl-theme">{t('settings.theme')}</span><span class="s-help">
+              {t('settings.theme_help')}
+            </span>
           </div>
           <Segmented
             label={t('settings.theme')}
@@ -233,9 +233,9 @@
         </div>
         <div class="setting">
           <div class="s-text">
-            <span class="s-label">{t('settings.language')}</span><span class="s-help"
-              >{t('settings.language_help')}</span
-            >
+            <span class="s-label">{t('settings.language')}</span><span class="s-help">
+              {t('settings.language_help')}
+            </span>
           </div>
           <Segmented
             label={t('settings.language')}
@@ -267,9 +267,9 @@
         <div class="rows">
           <div class="setting">
             <div class="s-text">
-              <span class="s-label">{t('settings.notif_enabled')}</span><span class="s-help"
-                >{t('settings.notif_enabled_help')}</span
-              >
+              <span class="s-label">{t('settings.notif_enabled')}</span><span class="s-help">
+                {t('settings.notif_enabled_help')}
+              </span>
             </div>
             <Switch bind:checked={prefs.enabled} label={t('settings.notif_enabled')} hideLabel onchange={changed} />
           </div>
@@ -277,11 +277,11 @@
           <div class="setting">
             <div class="s-text">
               <span class="s-label">{t('settings.snooze')}</span>
-              <span class="s-help"
-                >{snoozed && prefs.snooze_until
+              <span class="s-help">
+                {snoozed && prefs.snooze_until
                   ? t('settings.snoozed_until', { until: i18n.dateTime(prefs.snooze_until) })
-                  : t('settings.snooze_help')}</span
-              >
+                  : t('settings.snooze_help')}
+              </span>
             </div>
             <div class="btns">
               {#if snoozed}
@@ -305,24 +305,24 @@
                 hideLabel
                 onchange={changed}
               />
-              <label class="time"
-                ><span>{t('settings.from')}</span><Input
+              <label class="time">
+                <span>{t('settings.from')}</span><Input
                   size="sm"
                   type="time"
                   bind:value={prefs.quiet_hours.start}
                   disabled={!prefs.quiet_hours.enabled}
                   onchange={changed}
-                /></label
-              >
-              <label class="time"
-                ><span>{t('settings.to')}</span><Input
+                />
+              </label>
+              <label class="time">
+                <span>{t('settings.to')}</span><Input
                   size="sm"
                   type="time"
                   bind:value={prefs.quiet_hours.end}
                   disabled={!prefs.quiet_hours.enabled}
                   onchange={changed}
-                /></label
-              >
+                />
+              </label>
             </div>
           </div>
         </div>
@@ -341,27 +341,26 @@
             <tbody>
               {#each CATEGORIES as c (c)}
                 <tr>
-                  <td
-                    ><span class="cat">{t(`categories.${c}`)}</span><span class="sub">{t(`categories_help.${c}`)}</span
-                    ></td
-                  >
-                  <td class="c"
-                    ><Switch
+                  <td>
+                    <span class="cat">{t(`categories.${c}`)}</span><span class="sub">{t(`categories_help.${c}`)}</span>
+                  </td>
+                  <td class="c">
+                    <Switch
                       checked={prefs.categories[c].enabled}
                       label={t('settings.cat_center', { name: t(`categories.${c}`) })}
                       hideLabel
                       onchange={(v) => setCategory(c, 'enabled', v)}
-                    /></td
-                  >
-                  <td class="c"
-                    ><Switch
+                    />
+                  </td>
+                  <td class="c">
+                    <Switch
                       checked={prefs.categories[c].push}
                       disabled={!prefs.categories[c].enabled}
                       label={t('settings.cat_push', { name: t(`categories.${c}`) })}
                       hideLabel
                       onchange={(v) => setCategory(c, 'push', v)}
-                    /></td
-                  >
+                    />
+                  </td>
                 </tr>
               {/each}
             </tbody>
@@ -371,9 +370,9 @@
         <div class="rows">
           <div class="setting">
             <div class="s-text">
-              <span class="s-label">{t('settings.push_min')}</span><span class="s-help"
-                >{t('settings.push_min_help')}</span
-              >
+              <span class="s-label">{t('settings.push_min')}</span><span class="s-help">
+                {t('settings.push_min_help')}
+              </span>
             </div>
             <Select
               size="sm"
@@ -388,9 +387,9 @@
           </div>
           <div class="setting">
             <div class="s-text">
-              <span class="s-label">{t('settings.push_language')}</span><span class="s-help"
-                >{t('settings.push_language_help')}</span
-              >
+              <span class="s-label">{t('settings.push_language')}</span><span class="s-help">
+                {t('settings.push_language_help')}
+              </span>
             </div>
             <Select
               size="sm"
@@ -405,9 +404,9 @@
           </div>
           <div class="setting wrap">
             <div class="s-text">
-              <span class="s-label">{t('settings.muted_tools')}</span><span class="s-help"
-                >{t('settings.muted_tools_help')}</span
-              >
+              <span class="s-label">{t('settings.muted_tools')}</span><span class="s-help">
+                {t('settings.muted_tools_help')}
+              </span>
             </div>
             <div class="tools">
               {#each TOOL_IDS as tool (tool)}
@@ -425,9 +424,9 @@
           </div>
           <div class="setting wrap">
             <div class="s-text">
-              <span class="s-label">{t('settings.muted_integrations')}</span><span class="s-help"
-                >{t('settings.muted_integrations_help')}</span
-              >
+              <span class="s-label">{t('settings.muted_integrations')}</span><span class="s-help">
+                {t('settings.muted_integrations_help')}
+              </span>
             </div>
             <div class="muted-list">
               {#if prefs.muted_integrations.length}
@@ -457,9 +456,9 @@
                 {#if muteOptions.length}
                   <ul class="options" role="list">
                     {#each muteOptions as g (g.id)}<li>
-                        <button type="button" onclick={() => mute(g)}
-                          >{g.display_name ?? g.name} <span class="muted">{t(`kinds.${g.kind}`)}</span></button
-                        >
+                        <button type="button" onclick={() => mute(g)}>
+                          {g.display_name ?? g.name} <span class="muted">{t(`kinds.${g.kind}`)}</span>
+                        </button>
                       </li>{/each}
                   </ul>
                 {/if}
@@ -529,9 +528,10 @@
           <p class="worker">
             <span class="dot" class:on={w.active}></span>
             {w.active ? t('dashboard.worker.active') : t('dashboard.worker.inactive')}
-            {#if w.lease_expires_at}<span class="muted small"
-                >· {t('settings.lease')} <DateValue iso={w.lease_expires_at} /></span
-              >{/if}
+            {#if w.lease_expires_at}<span class="muted small">
+                · {t('settings.lease')}
+                <DateValue iso={w.lease_expires_at} />
+              </span>{/if}
           </p>
         {/if}
         <ul class="jobs">
@@ -548,9 +548,9 @@
                     · {t('settings.next_run')} <DateValue iso={j.next_run_at} />{/if}
                 </span>
                 {#if j.last_error}<span class="danger-text small">{j.last_error}</span>{/if}
-                {#if j.consecutive_failures > 1}<Badge tone="warn"
-                    >{t('settings.failures', { count: j.consecutive_failures })}</Badge
-                  >{/if}
+                {#if j.consecutive_failures > 1}<Badge tone="warn">
+                    {t('settings.failures', { count: j.consecutive_failures })}
+                  </Badge>{/if}
               </div>
               <div class="job-ctl">
                 <Select
@@ -583,9 +583,9 @@
           <div class="rows">
             <div class="setting">
               <div class="s-text">
-                <span class="s-label">{t('settings.check_on_open')}</span><span class="s-help"
-                  >{t('settings.check_on_open_help', { minutes: hub.check_on_open_min_minutes })}</span
-                >
+                <span class="s-label">{t('settings.check_on_open')}</span><span class="s-help">
+                  {t('settings.check_on_open_help', { minutes: hub.check_on_open_min_minutes })}
+                </span>
               </div>
               <Switch
                 bind:checked={hub.check_on_open}
@@ -659,8 +659,10 @@
           {#if m.project_roots}<dt>{t('settings.project_roots')}</dt>
             <dd>
               {#if m.project_roots.length}{#each m.project_roots as r (r)}<PathText path={r} /><br />{/each}{:else}<span
-                  class="muted">{t('settings.none')}</span
-                >{/if}
+                  class="muted"
+                >
+                  {t('settings.none')}
+                </span>{/if}
             </dd>{/if}
           {#if m.writable_roots}<dt>{t('settings.writable_roots')}</dt>
             <dd>

@@ -31,9 +31,9 @@
   </span>
   {#if !hideLabel && (label || children)}
     <span class="text">
-      <span class="label"
-        >{#if children}{@render children()}{:else}{label}{/if}</span
-      >
+      <span class="label">
+        {#if children}{@render children()}{:else}{label}{/if}
+      </span>
       {#if description}<span class="desc">{description}</span>{/if}
     </span>
   {/if}

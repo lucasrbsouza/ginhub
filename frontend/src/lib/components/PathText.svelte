@@ -8,9 +8,9 @@
 <!-- When truncated, the start of the path is cut (the end names the item).
      The right-to-left container moves the ellipsis to the start; the inner
      left-to-right isolate keeps "~/.agents/..." from being reordered. -->
-<code class="path" class:truncate title={path ?? undefined}
-  >{#if truncate}<bdi dir="ltr">{shown}</bdi>{:else}{shown}{/if}</code
->
+<code class="path" class:truncate title={path ?? undefined}>
+  {#if truncate}<bdi dir="ltr">{shown}</bdi>{:else}{shown}{/if}
+</code>
 
 <style>
   .path {

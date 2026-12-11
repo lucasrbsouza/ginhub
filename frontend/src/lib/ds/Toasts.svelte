@@ -20,9 +20,9 @@
       <div class="text">
         <p class="title">{toast.title}</p>
         {#if toast.body}<p class="body">{toast.body}</p>{/if}
-        {#if toast.action}<a class="action" href={toast.action.href} onclick={() => toasts.dismiss(toast.id)}
-            >{toast.action.label}</a
-          >{/if}
+        {#if toast.action}<a class="action" href={toast.action.href} onclick={() => toasts.dismiss(toast.id)}>
+            {toast.action.label}
+          </a>{/if}
       </div>
       <button type="button" class="close" aria-label={t('common.dismiss')} onclick={() => toasts.dismiss(toast.id)}>
         <X size={15} aria-hidden="true" />

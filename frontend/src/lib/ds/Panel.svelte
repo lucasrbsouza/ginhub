@@ -17,9 +17,9 @@
     <header class="head">
       <div class="titles">
         {#if title}
-          <svelte:element this={`h${headingLevel}`} id={id ? `${id}-title` : undefined} class="title"
-            >{title}</svelte:element
-          >
+          <svelte:element this={`h${headingLevel}`} id={id ? `${id}-title` : undefined} class="title">
+            {title}
+          </svelte:element>
         {/if}
         {#if description}<p class="desc">{description}</p>{/if}
       </div>

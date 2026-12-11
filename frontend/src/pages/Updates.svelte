@@ -199,9 +199,9 @@
   <Callout tone="info" title={t('updates.tools_title', { count: toolUpdates.length })}>
     <p class="tool-line">
       {#each toolUpdates as tu (tu.id)}
-        <span class="tu"
-          ><ToolChip tool={tu.id} /> <span class="mono">{tu.installed_version ?? '?'} → {tu.latest_version}</span></span
-        >
+        <span class="tu">
+          <ToolChip tool={tu.id} /> <span class="mono">{tu.installed_version ?? '?'} → {tu.latest_version}</span>
+        </span>
       {/each}
       <a href="/tools" class="ext"><Wrench size={14} aria-hidden="true" /> {t('updates.tools_link')}</a>
     </p>
@@ -251,9 +251,9 @@
           ? t('updates.none_body_checked', { when: i18n.relative(job.last_finished_at) })
           : t('updates.none_body')}
       >
-        {#snippet actions()}<Button icon={RefreshCw} loading={checking} onclick={checkNow}
-            >{t('updates.check_now')}</Button
-          >{/snippet}
+        {#snippet actions()}<Button icon={RefreshCw} loading={checking} onclick={checkNow}>
+            {t('updates.check_now')}
+          </Button>{/snippet}
       </EmptyState>
     {:else}
       <EmptyState icon={CheckCircle2} title={t('updates.empty_status')} />
@@ -281,13 +281,14 @@
             <th scope="col">{t('common.name')}</th>
             <th scope="col">{t('updates.installation')}</th>
             <th scope="col">{t('updates.current')}</th>
-            <th scope="col"
-              >{status === 'error' || status === 'not_checkable' ? t('updates.reason') : t('updates.available')}</th
-            >
+            <th scope="col">
+              {status === 'error' || status === 'not_checkable' ? t('updates.reason') : t('updates.available')}
+            </th>
             <th scope="col">{t('updates.changes')}</th>
             <th scope="col">{t('updates.checked')}</th>
-            {#if actionable}<th scope="col" class="col-actions"><span class="sr-only">{t('common.actions')}</span></th
-              >{/if}
+            {#if actionable}<th scope="col" class="col-actions">
+                <span class="sr-only">{t('common.actions')}</span>
+              </th>{/if}
           </tr>
         </thead>
         <tbody>
@@ -313,20 +314,22 @@
                         href={repoHref(inst.source.url)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="repo">{repoLabel(inst.source.url)}</a
-                      >{:else}{repoLabel(inst.source.url)}{/if}
+                        class="repo"
+                      >
+                        {repoLabel(inst.source.url)}
+                      </a>{:else}{repoLabel(inst.source.url)}{/if}
                   </span>
                 {/if}
               </td>
               <td data-label={t('updates.installation')}>
-                <span class="inst"
-                  ><ToolChip tool={inst.tool} compact />
-                  <ScopeTag scope={inst.scope} project={inst.project_name} projectId={inst.project_id} /></span
-                >
+                <span class="inst">
+                  <ToolChip tool={inst.tool} compact />
+                  <ScopeTag scope={inst.scope} project={inst.project_name} projectId={inst.project_id} />
+                </span>
               </td>
-              <td data-label={t('updates.current')}
-                ><VersionText version={inst.version} commit={inst.source.commit} /></td
-              >
+              <td data-label={t('updates.current')}>
+                <VersionText version={inst.version} commit={inst.source.commit} />
+              </td>
               <td
                 data-label={status === 'error' || status === 'not_checkable'
                   ? t('updates.reason')
@@ -335,9 +338,9 @@
                 {#if status === 'error' || status === 'not_checkable'}
                   <span class="small reason">{serverText(inst.update.error) || t('common.unknown')}</span>
                 {:else}
-                  <span class="avail"
-                    ><VersionText version={inst.update.available_version} commit={inst.update.available_commit} /></span
-                  >
+                  <span class="avail">
+                    <VersionText version={inst.update.available_version} commit={inst.update.available_commit} />
+                  </span>
                   {#if inst.pinned}<span class="pinned">{t('integration.pinned')}: {inst.source.ref}</span>{/if}
                 {/if}
               </td>
@@ -357,9 +360,9 @@
               <td data-label={t('updates.checked')} class="small"><DateValue iso={inst.update.checked_at} /></td>
               {#if actionable}
                 <td class="col-actions" data-label="">
-                  <Button size="sm" icon={ArrowUpCircle} onclick={() => openFlow([inst.id])}
-                    >{t('updates.update')}</Button
-                  >
+                  <Button size="sm" icon={ArrowUpCircle} onclick={() => openFlow([inst.id])}>
+                    {t('updates.update')}
+                  </Button>
                 </td>
               {/if}
             </tr>
@@ -381,9 +384,9 @@
 </div>
 
 <BulkBar count={selected.size} onclear={() => (selected = new Set())}>
-  <Button size="sm" variant="ghost" icon={ArrowUpCircle} onclick={() => openFlow([...selected])}
-    >{t('bulk.update', { count: selected.size })}</Button
-  >
+  <Button size="sm" variant="ghost" icon={ArrowUpCircle} onclick={() => openFlow([...selected])}>
+    {t('bulk.update', { count: selected.size })}
+  </Button>
 </BulkBar>
 
 {#if flowOpen}
@@ -413,13 +416,17 @@
           variant="ghost"
           icon={ExternalLink}
           href={repoHref(detail.source.url) ?? undefined}
-          external>{t('updates.repository')}</Button
-        >{/if}
+          external
+        >
+          {t('updates.repository')}
+        </Button>{/if}
       <Button
         variant="primary"
         icon={ArrowUpCircle}
-        onclick={() => detail && ((detailOpen = false), openFlow([detail.id]))}>{t('updates.update')}</Button
+        onclick={() => detail && ((detailOpen = false), openFlow([detail.id]))}
       >
+        {t('updates.update')}
+      </Button>
     {/if}
   {/snippet}
 </Modal>

@@ -7,13 +7,15 @@
 
 {#snippet inline(nodes: Inline[])}
   {#each nodes as n, i (i)}
-    {#if n.t === 'text'}{n.v}{:else if n.t === 'code'}<code>{n.v}</code>{:else if n.t === 'strong'}<strong
-        >{@render inline(n.c)}</strong
-      >{:else if n.t === 'em'}<em>{@render inline(n.c)}</em>{:else if n.t === 'link'}<a
+    {#if n.t === 'text'}{n.v}{:else if n.t === 'code'}<code>{n.v}</code>{:else if n.t === 'strong'}<strong>
+        {@render inline(n.c)}
+      </strong>{:else if n.t === 'em'}<em>{@render inline(n.c)}</em>{:else if n.t === 'link'}<a
         href={n.href}
         target="_blank"
-        rel="noopener noreferrer">{@render inline(n.c)}</a
-      >{/if}
+        rel="noopener noreferrer"
+      >
+        {@render inline(n.c)}
+      </a>{/if}
   {/each}
 {/snippet}
 
@@ -41,16 +43,16 @@
     {:else if b.t === 'table'}
       <div class="tw">
         <table>
-          <thead
-            ><tr
-              >{#each b.head as c, j (j)}<th>{@render inline(c)}</th>{/each}</tr
-            ></thead
-          >
-          <tbody
-            >{#each b.rows as r, j (j)}<tr
-                >{#each r as c, k (k)}<td>{@render inline(c)}</td>{/each}</tr
-              >{/each}</tbody
-          >
+          <thead>
+            <tr>
+              {#each b.head as c, j (j)}<th>{@render inline(c)}</th>{/each}
+            </tr>
+          </thead>
+          <tbody>
+            {#each b.rows as r, j (j)}<tr>
+                {#each r as c, k (k)}<td>{@render inline(c)}</td>{/each}
+              </tr>{/each}
+          </tbody>
         </table>
       </div>
     {/if}

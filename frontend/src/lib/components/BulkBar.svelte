@@ -9,9 +9,9 @@
   <div class="bulk" role="region" aria-label={t('bulk.label')}>
     <span class="n" aria-live="polite">{t('bulk.selected', { count })}</span>
     <div class="acts">{@render children()}</div>
-    <button type="button" class="clear" onclick={onclear} aria-label={t('bulk.clear')}
-      ><X size={16} aria-hidden="true" /></button
-    >
+    <button type="button" class="clear" onclick={onclear} aria-label={t('bulk.clear')}>
+      <X size={16} aria-hidden="true" />
+    </button>
   </div>
 {/if}
 

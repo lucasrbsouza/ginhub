@@ -237,9 +237,9 @@
   <div class="stack">
     <Panel title={repoLabel(analysis.url)} id="an-repo">
       {#snippet actions()}
-        <Button size="sm" variant="ghost" icon={ArrowLeft} onclick={() => (step = 'source')}
-          >{t('install.change_source')}</Button
-        >
+        <Button size="sm" variant="ghost" icon={ArrowLeft} onclick={() => (step = 'source')}>
+          {t('install.change_source')}
+        </Button>
       {/snippet}
       <dl class="facts">
         <dt>{t('install.version')}</dt>
@@ -256,9 +256,9 @@
               }}
             />
             <code title={analysis.reference.commit}>{shortSha(analysis.reference.commit)}</code>
-            {#if analysis.reference.kind === 'tag' || analysis.reference.kind === 'commit'}<Badge tone="outline"
-                >{t('install.pinned')}</Badge
-              >{/if}
+            {#if analysis.reference.kind === 'tag' || analysis.reference.kind === 'commit'}<Badge tone="outline">
+                {t('install.pinned')}
+              </Badge>{/if}
           </span>
         </dd>
         <dt>{t('integration.license')}</dt>
@@ -268,9 +268,9 @@
       </dl>
       {#each analysis.warnings as w, i (i)}<Callout tone="warn">{serverText(w)}</Callout>{/each}
       {#if analysis.symlinks_excluded.length}
-        <Callout tone="info" title={t('install.symlinks_title')}
-          >{t('install.symlinks_body', { count: analysis.symlinks_excluded.length })}</Callout
-        >
+        <Callout tone="info" title={t('install.symlinks_title')}>
+          {t('install.symlinks_body', { count: analysis.symlinks_excluded.length })}
+        </Callout>
       {/if}
       {#if analysis.readme}
         <details class="readme">
@@ -335,9 +335,9 @@
                 </Checkbox>
                 <Badge tone="outline">{t(`kinds.${p.kind}`)}</Badge>
                 {#if p.version}<code>{p.version}</code>{/if}
-                <span class="small muted"
-                  >{t('install.files', { count: p.file_count, size: bytes(p.total_bytes, i18n.locale) })}</span
-                >
+                <span class="small muted">
+                  {t('install.files', { count: p.file_count, size: bytes(p.total_bytes, i18n.locale) })}
+                </span>
                 <code class="small muted">{p.subpath || '/'}</code>
               </div>
               {#if p.description}<p class="pkg-desc">{p.description}</p>{/if}
@@ -378,12 +378,12 @@
                         {#if mech.destination}<PathText path={mech.destination} />{/if}
                         {#if mech.reason}<span class="small muted">{serverText(mech.reason)}</span>{/if}
                       {/if}
-                      {#if target && !target.tool_detected}<span class="small warn-text"
-                          >{t('install.tool_not_detected')}</span
-                        >{/if}
-                      {#if c && c.status !== 'compatible'}<span class="small muted"
-                          >{serverText(c.details.summary)}</span
-                        >{/if}
+                      {#if target && !target.tool_detected}<span class="small warn-text">
+                          {t('install.tool_not_detected')}
+                        </span>{/if}
+                      {#if c && c.status !== 'compatible'}<span class="small muted">
+                          {serverText(c.details.summary)}
+                        </span>{/if}
                     </div>
                   </div>
                 {/each}
@@ -394,9 +394,9 @@
       </Panel>
       <div class="actions-bar">
         <span class="small muted">{t('install.selected_targets', { count: selections.length })}</span>
-        <Button variant="primary" loading={planning} disabled={!canPlan} onclick={makePlan}
-          >{t('install.review')}</Button
-        >
+        <Button variant="primary" loading={planning} disabled={!canPlan} onclick={makePlan}>
+          {t('install.review')}
+        </Button>
       </div>
     {/if}
   </div>
@@ -410,9 +410,9 @@
       })}
       id="rv"
     >
-      {#snippet actions()}<Button size="sm" variant="ghost" icon={ArrowLeft} onclick={() => (step = 'select')}
-          >{t('install.back')}</Button
-        >{/snippet}
+      {#snippet actions()}<Button size="sm" variant="ghost" icon={ArrowLeft} onclick={() => (step = 'select')}>
+          {t('install.back')}
+        </Button>{/snippet}
       {#if plan.pinned}<Callout tone="info">{t('install.pinned_note')}</Callout>{/if}
       <ol class="units">
         {#each plan.units as u (u.key)}
@@ -462,9 +462,9 @@
     {#if finished}
       <div class="row end">
         <Button onclick={restart}>{t('install.another')}</Button>
-        <Button variant="primary" href="/inventory?managed=hub&sort=installed&order=desc"
-          >{t('install.see_inventory')}</Button
-        >
+        <Button variant="primary" href="/inventory?managed=hub&sort=installed&order=desc">
+          {t('install.see_inventory')}
+        </Button>
       </div>
     {/if}
   </Panel>
