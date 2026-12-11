@@ -14,6 +14,10 @@ updates:
     groups:
       npm:
         patterns: ["*"]
+    ignore:
+      # svelte-check only supports TypeScript 5 and 6 so far.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: github-actions
     directory: /
     schedule:
@@ -22,3 +26,7 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    ignore:
+      # The build stays on a Node.js LTS line; majors are moved by hand.
+      - dependency-name: node
+        update-types: ["version-update:semver-major"]
