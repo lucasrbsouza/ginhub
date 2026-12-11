@@ -300,14 +300,14 @@ struct Received {
 fn decrypt(body: &[u8], ua_secret: &p256::SecretKey, auth: &[u8]) -> Vec<u8> {
     use aes_gcm::aead::Aead;
     use aes_gcm::{Aes128Gcm, KeyInit, Nonce};
-    use p256::elliptic_curve::sec1::ToEncodedPoint;
+    use p256::elliptic_curve::sec1::ToSec1Point;
     let salt = &body[0..16];
     let idlen = body[20] as usize;
     let as_public = &body[21..21 + idlen];
     let ciphertext = &body[21 + idlen..];
     let as_key = p256::PublicKey::from_sec1_bytes(as_public).unwrap();
     let shared = p256::ecdh::diffie_hellman(ua_secret.to_nonzero_scalar(), as_key.as_affine());
-    let ua_public = ua_secret.public_key().to_encoded_point(false);
+    let ua_public = ua_secret.public_key().to_sec1_point(false);
     let mut info = b"WebPush: info\0".to_vec();
     info.extend_from_slice(ua_public.as_bytes());
     info.extend_from_slice(as_public);
@@ -330,7 +330,7 @@ fn decrypt(body: &[u8], ua_secret: &p256::SecretKey, auth: &[u8]) -> Vec<u8> {
 
 #[tokio::test]
 async fn web_push_delivery_without_frontend() {
-    use p256::elliptic_curve::sec1::ToEncodedPoint;
+    use p256::elliptic_curve::sec1::ToSec1Point;
     let env = setup().await;
 
     // Mock push service.
@@ -351,8 +351,8 @@ async fn web_push_delivery_without_frontend() {
     tokio::spawn(async move { axum::serve(listener, mock).await.unwrap() });
 
     // Browser-side keys.
-    let ua_secret = p256::SecretKey::random(&mut rand_core::OsRng);
-    let p256dh = B64.encode(ua_secret.public_key().to_encoded_point(false).as_bytes());
+    let ua_secret = <p256::SecretKey as p256::elliptic_curve::Generate>::generate();
+    let p256dh = B64.encode(ua_secret.public_key().to_sec1_point(false).as_bytes());
     let auth = [7u8; 16];
     let endpoint = format!("http://{addr}/push/abc");
     let (status, sub) = call(
@@ -419,14 +419,14 @@ async fn web_push_delivery_without_frontend() {
 
 #[tokio::test]
 async fn gone_subscription_is_disabled_and_notification_kept() {
-    use p256::elliptic_curve::sec1::ToEncodedPoint;
+    use p256::elliptic_curve::sec1::ToSec1Point;
     let env = setup().await;
     let mock = Router::new().route("/push/{id}", axum::routing::post(|| async { StatusCode::GONE }));
     let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
     let addr = listener.local_addr().unwrap();
     tokio::spawn(async move { axum::serve(listener, mock).await.unwrap() });
-    let ua_secret = p256::SecretKey::random(&mut rand_core::OsRng);
-    let p256dh = B64.encode(ua_secret.public_key().to_encoded_point(false).as_bytes());
+    let ua_secret = <p256::SecretKey as p256::elliptic_curve::Generate>::generate();
+    let p256dh = B64.encode(ua_secret.public_key().to_sec1_point(false).as_bytes());
     let (status, _) = call(
         &env.app,
         "POST",

@@ -11,10 +11,10 @@ use base64::engine::general_purpose::URL_SAFE_NO_PAD as B64;
 use hkdf::Hkdf;
 use p256::ecdsa::signature::Signer;
 use p256::ecdsa::{Signature, SigningKey};
-use p256::elliptic_curve::sec1::ToEncodedPoint;
+use p256::elliptic_curve::Generate;
+use p256::elliptic_curve::sec1::ToSec1Point;
 use p256::pkcs8::{DecodePrivateKey, EncodePrivateKey, LineEnding};
 use p256::{PublicKey, SecretKey};
-use rand_core::{OsRng, RngCore};
 use sha2::Sha256;
 
 /// Record size advertised in the aes128gcm header.
@@ -34,7 +34,7 @@ impl VapidKeys {
             let pem = std::fs::read_to_string(path).with_context(|| format!("cannot read {}", path.display()))?;
             SecretKey::from_pkcs8_pem(&pem).context("invalid VAPID private key")?
         } else {
-            let secret = SecretKey::random(&mut OsRng);
+            let secret = SecretKey::try_generate().context("system random number generator failed")?;
             let pem = secret.to_pkcs8_pem(LineEnding::LF).context("cannot encode VAPID key")?;
             if let Some(dir) = path.parent() {
                 std::fs::create_dir_all(dir)?;
@@ -43,7 +43,7 @@ impl VapidKeys {
             tracing::info!(path = %path.display(), "generated new VAPID key pair");
             secret
         };
-        let public_b64 = B64.encode(secret.public_key().to_encoded_point(false).as_bytes());
+        let public_b64 = B64.encode(secret.public_key().to_sec1_point(false).as_bytes());
         Ok(VapidKeys { secret, public_b64 })
     }
 
@@ -88,8 +88,9 @@ pub fn encrypt(payload: &[u8], p256dh_b64: &str, auth_b64: &str) -> anyhow::Resu
     let ua_public = B64.decode(p256dh_b64.trim_end_matches('=')).context("invalid p256dh key")?;
     let auth = B64.decode(auth_b64.trim_end_matches('=')).context("invalid auth secret")?;
     let mut salt = [0u8; 16];
-    OsRng.fill_bytes(&mut salt);
-    encrypt_with(payload, &ua_public, &auth, &SecretKey::random(&mut OsRng), salt)
+    getrandom::fill(&mut salt).context("system random number generator failed")?;
+    let as_secret = SecretKey::try_generate().context("system random number generator failed")?;
+    encrypt_with(payload, &ua_public, &auth, &as_secret, salt)
 }
 
 /// Deterministic core of [`encrypt`] (used by the RFC 8291 test vector).
@@ -101,7 +102,7 @@ pub fn encrypt_with(payload: &[u8], ua_public: &[u8], auth: &[u8], as_secret: &S
         bail!("auth secret must be 16 bytes");
     }
     let ua_key = PublicKey::from_sec1_bytes(ua_public).context("invalid subscriber public key")?;
-    let as_public = as_secret.public_key().to_encoded_point(false);
+    let as_public = as_secret.public_key().to_sec1_point(false);
     let shared = p256::ecdh::diffie_hellman(as_secret.to_nonzero_scalar(), ua_key.as_affine());
 
     // IKM = HKDF(auth, ecdh_secret, "WebPush: info" || 0x00 || ua_public || as_public)

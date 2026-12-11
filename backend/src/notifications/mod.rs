@@ -2,9 +2,11 @@
 //! queueing for delivery. Notifications are always stored *before* any
 //! external delivery is attempted, so a failed push never loses an event.
 
+// Dynamic SQL in this module joins only constant fragments and `?` placeholders; values are always bound.
 use chrono::{Duration, Timelike};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+use sqlx::AssertSqlSafe;
 use sqlx::Row;
 
 use crate::core::time::{self, now, now_str};
@@ -396,7 +398,7 @@ fn row_to_dto(r: &sqlx::sqlite::SqliteRow) -> Value {
 }
 
 pub async fn get(db: &Db, id: &str) -> sqlx::Result<Option<Value>> {
-    let row = sqlx::query(&format!("{SELECT} WHERE n.id = ?")).bind(id).fetch_optional(db).await?;
+    let row = sqlx::query(AssertSqlSafe(format!("{SELECT} WHERE n.id = ?"))).bind(id).fetch_optional(db).await?;
     Ok(row.as_ref().map(row_to_dto))
 }
 
@@ -445,14 +447,14 @@ pub async fn list(db: &Db, q: &ListQuery) -> sqlx::Result<(Vec<Value>, i64)> {
     let page = q.page.unwrap_or(1).max(1) as i64;
 
     let count_sql = format!("SELECT COUNT(*) FROM notifications n WHERE {where_sql}");
-    let mut count_q = sqlx::query_scalar::<_, i64>(&count_sql);
+    let mut count_q = sqlx::query_scalar::<_, i64>(AssertSqlSafe(count_sql));
     for b in &binds {
         count_q = count_q.bind(b);
     }
     let total = count_q.fetch_one(db).await?;
 
     let sql = format!("{SELECT} WHERE {where_sql} ORDER BY n.last_occurred_at DESC LIMIT ? OFFSET ?");
-    let mut query = sqlx::query(&sql);
+    let mut query = sqlx::query(AssertSqlSafe(sql));
     for b in &binds {
         query = query.bind(b);
     }

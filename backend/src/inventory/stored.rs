@@ -1,5 +1,7 @@
 //! Typed access to stored installation rows (used by the operation services).
 
+// Dynamic SQL in this module joins only constant fragments and `?` placeholders; values are always bound.
+use sqlx::AssertSqlSafe;
 use std::path::PathBuf;
 
 use serde::Serialize;
@@ -115,7 +117,7 @@ fn from_row(r: &sqlx::sqlite::SqliteRow) -> Option<StoredInstallation> {
 const SELECT: &str = "SELECT i.*, (SELECT name FROM projects p WHERE p.id = i.project_id) AS project_name FROM installations i";
 
 pub async fn load(db: &Db, id: &str) -> sqlx::Result<Option<StoredInstallation>> {
-    let row = sqlx::query(&format!("{SELECT} WHERE i.id = ?")).bind(id).fetch_optional(db).await?;
+    let row = sqlx::query(AssertSqlSafe(format!("{SELECT} WHERE i.id = ?"))).bind(id).fetch_optional(db).await?;
     Ok(row.as_ref().and_then(from_row))
 }
 
@@ -131,13 +133,15 @@ pub async fn load_many(db: &Db, ids: &[String]) -> sqlx::Result<Vec<StoredInstal
 
 /// Installations (of any tool) that point at `path`.
 pub async fn by_path(db: &Db, path: &str) -> sqlx::Result<Vec<StoredInstallation>> {
-    let rows = sqlx::query(&format!("{SELECT} WHERE i.path = ? AND i.missing_since IS NULL")).bind(path).fetch_all(db).await?;
+    let rows =
+        sqlx::query(AssertSqlSafe(format!("{SELECT} WHERE i.path = ? AND i.missing_since IS NULL"))).bind(path).fetch_all(db).await?;
     Ok(rows.iter().filter_map(from_row).collect())
 }
 
-pub async fn query(db: &Db, where_sql: &str, binds: &[String]) -> sqlx::Result<Vec<StoredInstallation>> {
+/// `where_sql` must be a literal; values go in `binds`.
+pub async fn query(db: &Db, where_sql: &'static str, binds: &[String]) -> sqlx::Result<Vec<StoredInstallation>> {
     let sql = format!("{SELECT} WHERE {where_sql}");
-    let mut q = sqlx::query(&sql);
+    let mut q = sqlx::query(AssertSqlSafe(sql));
     for b in binds {
         q = q.bind(b);
     }

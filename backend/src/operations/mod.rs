@@ -1,8 +1,10 @@
 //! Operation journal: every install, update, removal, toggle and rollback
 //! is recorded with its progress, result, errors and backup.
 
+// Dynamic SQL in this module joins only constant fragments and `?` placeholders; values are always bound.
 use serde::Deserialize;
 use serde_json::{Value, json};
+use sqlx::AssertSqlSafe;
 use sqlx::Row;
 
 use crate::core::time::now_str;
@@ -180,7 +182,7 @@ const SELECT: &str = "SELECT o.*, (SELECT name FROM projects p WHERE p.id = o.pr
     FROM operations o";
 
 pub async fn get(db: &Db, id: &str) -> sqlx::Result<Option<Value>> {
-    let row = sqlx::query(&format!("{SELECT} WHERE o.id = ?")).bind(id).fetch_optional(db).await?;
+    let row = sqlx::query(AssertSqlSafe(format!("{SELECT} WHERE o.id = ?"))).bind(id).fetch_optional(db).await?;
     Ok(row.as_ref().map(row_to_dto))
 }
 
@@ -219,7 +221,7 @@ pub async fn list(db: &Db, q: &HistoryQuery) -> sqlx::Result<(Vec<Value>, i64)> 
     }
     let where_sql = w.join(" AND ");
     let count_sql = format!("SELECT COUNT(*) FROM operations o WHERE {where_sql}");
-    let mut cq = sqlx::query_scalar::<_, i64>(&count_sql);
+    let mut cq = sqlx::query_scalar::<_, i64>(AssertSqlSafe(count_sql));
     for v in &b {
         cq = cq.bind(v);
     }
@@ -227,7 +229,7 @@ pub async fn list(db: &Db, q: &HistoryQuery) -> sqlx::Result<(Vec<Value>, i64)> 
     let size = q.page_size.unwrap_or(50).clamp(1, 200) as i64;
     let page = q.page.unwrap_or(1).max(1) as i64;
     let sql = format!("{SELECT} WHERE {where_sql} ORDER BY o.created_at DESC LIMIT ? OFFSET ?");
-    let mut query = sqlx::query(&sql);
+    let mut query = sqlx::query(AssertSqlSafe(sql));
     for v in &b {
         query = query.bind(v);
     }
@@ -237,7 +239,8 @@ pub async fn list(db: &Db, q: &HistoryQuery) -> sqlx::Result<(Vec<Value>, i64)> 
 
 /// Batch progress overview.
 pub async fn batch(db: &Db, batch_id: &str) -> sqlx::Result<Value> {
-    let rows = sqlx::query(&format!("{SELECT} WHERE o.batch_id = ? ORDER BY o.created_at")).bind(batch_id).fetch_all(db).await?;
+    let rows =
+        sqlx::query(AssertSqlSafe(format!("{SELECT} WHERE o.batch_id = ? ORDER BY o.created_at"))).bind(batch_id).fetch_all(db).await?;
     let ops: Vec<Value> = rows.iter().map(row_to_dto).collect();
     let count = |s: &str| ops.iter().filter(|o| o["status"] == s).count();
     let done = ops.iter().all(|o| !matches!(o["status"].as_str(), Some("pending" | "running")));

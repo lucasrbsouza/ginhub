@@ -1,7 +1,9 @@
 //! Read-side queries for the inventory (filters, pagination, summaries).
 
+// Dynamic SQL in this module joins only constant fragments and `?` placeholders; values are always bound.
 use serde::Deserialize;
 use serde_json::{Value, json};
+use sqlx::AssertSqlSafe;
 use sqlx::Row;
 
 use crate::database::Db;
@@ -239,14 +241,14 @@ pub async fn list_integrations(db: &Db, f: &Filter) -> sqlx::Result<(Vec<Value>,
          WHERE g.id IN (SELECT i.integration_id FROM installations i WHERE {iw}) AND ({flag})"
     );
     let count_sql = format!("SELECT COUNT(*) FROM ({base})");
-    let mut cq = sqlx::query_scalar::<_, i64>(&count_sql);
+    let mut cq = sqlx::query_scalar::<_, i64>(AssertSqlSafe(count_sql));
     for b in &ib {
         cq = cq.bind(b);
     }
     let total = cq.fetch_one(db).await?;
     let (limit, offset) = f.page();
     let sql = format!("{base} ORDER BY {} LIMIT ? OFFSET ?", integration_order(f));
-    let mut q = sqlx::query(&sql);
+    let mut q = sqlx::query(AssertSqlSafe(sql));
     for b in &ib {
         q = q.bind(b);
     }
@@ -260,7 +262,7 @@ pub async fn list_integrations(db: &Db, f: &Filter) -> sqlx::Result<(Vec<Value>,
             "{INSTALLATION_SELECT} WHERE i.integration_id IN ({}) AND i.missing_since IS NULL ORDER BY i.tool, i.scope, i.path",
             vec!["?"; ids.len()].join(",")
         );
-        let mut q = sqlx::query(&sql);
+        let mut q = sqlx::query(AssertSqlSafe(sql));
         for id in &ids {
             q = q.bind(id);
         }
@@ -277,7 +279,7 @@ pub async fn list_integrations(db: &Db, f: &Filter) -> sqlx::Result<(Vec<Value>,
 pub async fn list_installations(db: &Db, f: &Filter) -> sqlx::Result<(Vec<Value>, i64)> {
     let (iw, ib) = installation_where(f);
     let count_sql = format!("SELECT COUNT(*) FROM installations i WHERE {iw}");
-    let mut cq = sqlx::query_scalar::<_, i64>(&count_sql);
+    let mut cq = sqlx::query_scalar::<_, i64>(AssertSqlSafe(count_sql));
     for b in &ib {
         cq = cq.bind(b);
     }
@@ -292,7 +294,7 @@ pub async fn list_installations(db: &Db, f: &Filter) -> sqlx::Result<(Vec<Value>
     };
     let (limit, offset) = f.page();
     let sql = format!("{INSTALLATION_SELECT} WHERE {iw} ORDER BY {order} LIMIT ? OFFSET ?");
-    let mut q = sqlx::query(&sql);
+    let mut q = sqlx::query(AssertSqlSafe(sql));
     for b in &ib {
         q = q.bind(b);
     }
@@ -301,14 +303,14 @@ pub async fn list_installations(db: &Db, f: &Filter) -> sqlx::Result<(Vec<Value>
 }
 
 pub async fn installation(db: &Db, id: &str) -> sqlx::Result<Option<Value>> {
-    let row = sqlx::query(&format!("{INSTALLATION_SELECT} WHERE i.id = ?")).bind(id).fetch_optional(db).await?;
+    let row = sqlx::query(AssertSqlSafe(format!("{INSTALLATION_SELECT} WHERE i.id = ?"))).bind(id).fetch_optional(db).await?;
     Ok(row.as_ref().map(installation_row))
 }
 
 pub async fn installations_of(db: &Db, integration_id: &str) -> sqlx::Result<Vec<Value>> {
-    let rows = sqlx::query(&format!(
+    let rows = sqlx::query(AssertSqlSafe(format!(
         "{INSTALLATION_SELECT} WHERE i.integration_id = ? ORDER BY i.missing_since IS NOT NULL, i.tool, i.scope, i.path"
-    ))
+    )))
     .bind(integration_id)
     .fetch_all(db)
     .await?;
@@ -317,7 +319,7 @@ pub async fn installations_of(db: &Db, integration_id: &str) -> sqlx::Result<Vec
 
 pub async fn integration(db: &Db, id: &str) -> sqlx::Result<Option<Value>> {
     let sql = format!("{} SELECT g.*, s.* FROM integrations g LEFT JOIN stats s ON s.integration_id = g.id WHERE g.id = ?", STATS_CTE);
-    let Some(row) = sqlx::query(&sql).bind(id).fetch_optional(db).await? else { return Ok(None) };
+    let Some(row) = sqlx::query(AssertSqlSafe(sql)).bind(id).fetch_optional(db).await? else { return Ok(None) };
     let mut v = integration_row(&row);
     v["installations"] = Value::Array(installations_of(db, id).await?);
     v["compatibility"] = Value::Array(compatibility(db, id).await?);
@@ -357,7 +359,7 @@ pub async fn matrix(db: &Db, f: &Filter) -> sqlx::Result<(Vec<Value>, i64)> {
         "SELECT integration_id, tool, status, origin FROM compatibility WHERE integration_id IN ({})",
         vec!["?"; ids.len()].join(",")
     );
-    let mut q = sqlx::query(&sql);
+    let mut q = sqlx::query(AssertSqlSafe(sql));
     for id in &ids {
         q = q.bind(id);
     }
@@ -434,9 +436,10 @@ pub async fn summary(db: &Db) -> sqlx::Result<Value> {
 pub async fn facets(db: &Db) -> sqlx::Result<Value> {
     let mut out = serde_json::Map::new();
     for col in ["tool", "kind", "scope", "status", "origin", "update_status"] {
-        let rows = sqlx::query(&format!("SELECT {col}, COUNT(*) FROM installations WHERE missing_since IS NULL GROUP BY {col}"))
-            .fetch_all(db)
-            .await?;
+        let rows =
+            sqlx::query(AssertSqlSafe(format!("SELECT {col}, COUNT(*) FROM installations WHERE missing_since IS NULL GROUP BY {col}")))
+                .fetch_all(db)
+                .await?;
         let mut m = serde_json::Map::new();
         for r in rows {
             m.insert(r.get::<String, _>(0), json!(r.get::<i64, _>(1)));
