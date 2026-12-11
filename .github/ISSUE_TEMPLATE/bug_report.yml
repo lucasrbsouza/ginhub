@@ -1,0 +1,57 @@
+name: Bug report
+description: Something does not work as described.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. For security problems, do not open an issue: follow SECURITY.md.
+        Please remove tokens, private paths and other personal data from logs and screenshots.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Updates
+        2. Select …
+        3. …
+    validations:
+      required: true
+  - type: dropdown
+    id: tools
+    attributes:
+      label: Tools involved
+      multiple: true
+      options: [Claude Code, OpenAI Codex, OpenCode, Antigravity, Not tool-specific]
+  - type: input
+    id: version
+    attributes:
+      label: GinHub version or commit
+      placeholder: 0.1.0 (shown in Settings → About)
+    validations:
+      required: true
+  - type: dropdown
+    id: runtime
+    attributes:
+      label: How GinHub runs
+      options: [Docker Compose on Linux, Docker Desktop on macOS, Docker in WSL 2, Without Docker (cargo run)]
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and OS
+      placeholder: Firefox 159 on Fedora 44
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Relevant lines from `docker compose logs ginhub`.
+      render: text

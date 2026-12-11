@@ -1,0 +1,30 @@
+name: Tool support
+description: Support for a new AI tool, or a change in how a supported tool stores Skills and Plugins.
+labels: [adapter]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        GinHub only implements behavior that is documented by the tool or visible in the files it writes.
+        Links to official documentation make this much faster. See docs/ADAPTERS.md for the existing adapters.
+  - type: input
+    id: tool
+    attributes:
+      label: Tool and version
+      placeholder: Gemini CLI 1.4.0
+    validations:
+      required: true
+  - type: textarea
+    id: locations
+    attributes:
+      label: Where Skills and Plugins live
+      description: Global and per-project paths, manifest files, configuration keys for enabling or disabling.
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Official sources
+      description: Links to the documentation that describes the above.
+    validations:
+      required: true
